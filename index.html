@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<title>Ogu talka</title>
+<meta name="claude:search" content="Bērnu loģikas spēle latviski: mierīgs treniņš, kurā ogas šķiro pa burkām. Spēlētājs pieskaras burkai, lai paceltu augšējo ogu, un citai burkai, lai to ieliktu. Vairāki spēlētāju profili, ogas, krāsainas vai rakstainas bumbiņas, 120 līmeņi, mierīgs vienkrāsains fons un pagrabs ar ievārījuma burkām.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#efece4">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Ogu talka">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&display=swap');
+:root{color-scheme:light dark;--bg:light-dark(#efece4,#23272b);--line:light-dark(#b9b2a3,#59616a);--glass:light-dark(#ffffff,#30363c);--ink:light-dark(#3a2415,#fff3dc);--btn:light-dark(#fff8e4,#2c3f55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:700 17px/1.3 Nunito,ui-rounded,'Trebuchet MS',sans-serif;background:var(--bg);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.scr.on{display:flex}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible{outline:4px solid #d8345f;outline-offset:3px;border-radius:18px}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;flex:none}
+.bar h1,.bar output{flex:1;text-align:center;font-size:clamp(19px,6vw,26px);font-weight:900;line-height:1.05;margin:0;white-space:nowrap}
+.rb{width:60px;height:60px;border-radius:50%;background:var(--btn);border:2px solid var(--line);display:grid;place-items:center;flex:none}
+.rb:active{opacity:.6}.rb:disabled{opacity:.4}
+.rb svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+/* galds */
+#shelves{flex:1;padding-bottom:18px;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center}
+.row{display:flex;justify-content:center;align-items:flex-end;gap:calc(var(--b)*.2);width:min(100%,900px);padding:0 10px;position:relative}
+.row::after{content:'';position:absolute;inset:100% 6px auto;height:4px;border-radius:2px;background:var(--line)}
+.jar{position:relative;width:calc(var(--b)*1.2);height:calc(var(--b)*(var(--c) + .75));flex:none}
+.glass{position:absolute;inset:calc(var(--b)*.3) 0 0;border-radius:calc(var(--b)*.42) calc(var(--b)*.42) calc(var(--b)*.2) calc(var(--b)*.2);background:var(--glass);border:2.5px solid var(--line)}
+.glass::before{content:'';position:absolute;inset:-9px 9% auto;height:11px;border-radius:4px;background:var(--line)}
+.lid{pointer-events:none;position:absolute;inset:0 auto auto -3%;width:106%;height:calc(var(--b)*.42);opacity:0;transition:opacity .3s .2s;z-index:3}
+.sel .glass{background:light-dark(#f7dc8c,#6b5a24);border-color:light-dark(#b98a1c,#e0bd55)}
+.done .lid{opacity:1;transform:none}
+.og{position:absolute;left:calc(var(--b)*.1);width:var(--b);height:var(--b);bottom:calc(var(--b)*(var(--i) + .08));transition:transform .16s;z-index:2;pointer-events:none}
+.up{transform:translateY(calc(var(--b)*-1*(var(--c) - var(--i) - .1)))}
+.jar.no{animation:no .32s}@keyframes no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#win{position:fixed;inset:0;display:none;place-items:center;background:#23272b66;z-index:9}#win.on{display:grid}
+#win button{width:150px;height:150px;border-radius:50%;background:#4a7a5c;color:#fff}
+#win svg{width:80px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+/* taka */
+#road{flex:1;overflow-y:auto;position:relative}#road>div{position:relative;margin:auto;width:min(100%,520px)}
+#road svg.path{position:absolute;inset:0;width:100%;height:100%}
+.fl{position:absolute;width:72px;height:72px;margin:-36px;display:grid;place-items:center;font-weight:900;font-size:21px;color:#3a2415}
+.fl svg{position:absolute;inset:0;width:100%;height:100%}.fl span{position:relative}.fl:disabled{color:#3a241599}
+.fl.now{outline:4px solid #4a7a5c;border-radius:50%}
+/* pagrabs */
+
+#stock{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:26px 0;padding:16px 12px 30px;align-content:start}
+.st{text-align:center;border-bottom:4px solid var(--line);padding-bottom:0}.st svg{width:92px;display:block;margin:auto}.st b{font-size:24px;display:block;font-weight:900}
+.st.zero svg{opacity:.3}
+dialog{max-height:94vh;overflow:auto;border:0;border-radius:28px;background:var(--btn);color:var(--ink);padding:24px;width:min(380px,94vw);text-align:center}dialog::backdrop{background:#1c3f33aa}
+dialog h2{margin:0 0 14px;font-size:26px;line-height:1.1}dialog button{display:block;width:100%;min-height:60px;border-radius:18px;margin-top:12px;background:#5da552;color:#fff;font-weight:900;font-size:19px}
+dialog button.red{background:#c9304a}dialog p{margin:0}
+#list{flex:1;overflow-y:auto;display:grid;gap:14px;align-content:start;padding:10px 16px 30px;width:min(100%,560px);margin:auto}
+.pr{display:flex;gap:10px;align-items:stretch}.pr>.go{flex:1;display:flex;align-items:center;gap:14px;text-align:left;min-height:88px;padding:12px 16px;border:2px solid var(--line);border-radius:22px;background:var(--glass)}
+.go svg{width:56px;height:56px;flex:none}.go b{display:block;font-size:22px;font-weight:900;overflow-wrap:anywhere}.pr .rb{align-self:center}
+.new{min-height:72px;border:2px dashed var(--line);border-radius:22px;font-size:19px}
+dialog form{display:grid;gap:16px;text-align:left}dialog label,legend{font-size:16px}dialog .kind{font-size:14px}
+#nm{width:100%;height:52px;margin-top:6px;padding:0 14px;font:inherit;font-size:19px;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:14px}
+fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}legend{padding:0 0 6px}
+.kind{display:grid;justify-items:center;align-content:start;gap:4px;padding:10px 4px;text-align:center;line-height:1.15;border:3px solid var(--line);border-radius:18px;cursor:pointer}.kind input{position:absolute;opacity:0}.kind svg{width:80%;height:auto}.kind:has(:checked){border-color:#4a7a5c;background:light-dark(#dcebdf,#30463a)}.kind:has(:focus-visible){outline:4px solid #d8345f}
+.step{display:grid;grid-template-columns:52px 1fr 52px;gap:10px;align-items:center;margin-top:6px}dialog .step button{margin:0;min-height:52px;font-size:28px;background:var(--bg);color:var(--ink);border:2px solid var(--line)}#rng{width:100%;height:44px;accent-color:#4a7a5c}
+#lvt{font-weight:900;font-size:19px}dialog button.plain{background:none;color:var(--ink);border:2px solid var(--line)}
+@media(max-width:359px){.rb{width:52px;height:52px}.bar{gap:7px;padding:10px}.bar h1,.bar output{font-size:17px}dialog .kind{font-size:12px;padding:8px 1px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="gl" cx=".35" cy=".28" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient>
+<symbol id="o0" viewBox="0 0 60 60"><path d="M30 57C16 50 5 34 7 22 9 12 20 11 30 14c10-3 21-2 23 8 2 12-9 28-23 35z" fill="#e5283f"/><path d="M30 57C16 50 5 34 7 22 9 12 20 11 30 14c10-3 21-2 23 8 2 12-9 28-23 35z" fill="url(#gl)"/><path d="M18 26v4M30 24v4M42 26v4M24 36v4M36 36v4M30 46v4" stroke="#ffe08a" stroke-width="3" stroke-linecap="round"/><path d="M30 17 14 16l8-6-3-7 11 6 11-6-3 7 8 6z" fill="#3f8f3a"/></symbol>
+<symbol id="o1" viewBox="0 0 60 60"><circle cx="30" cy="31" r="25" fill="#3f63c9"/><circle cx="30" cy="31" r="25" fill="url(#gl)"/><path d="m30 10 4 7 8-2-3 8 6 5-8 2-1 8-6-5-6 5-1-8-8-2 6-5-3-8 8 2z" fill="#1f3585"/><circle cx="30" cy="25" r="5" fill="#6d8fe8"/></symbol>
+<symbol id="o2" viewBox="0 0 60 60"><g fill="#f0609c" stroke="#b92f6c" stroke-width="1.6"><circle cx="19" cy="19" r="8"/><circle cx="41" cy="19" r="8"/><circle cx="30" cy="17" r="8"/><circle cx="14" cy="30" r="8"/><circle cx="46" cy="30" r="8"/><circle cx="25" cy="30" r="8"/><circle cx="36" cy="30" r="8"/><circle cx="20" cy="41" r="8"/><circle cx="40" cy="41" r="8"/><circle cx="30" cy="42" r="8"/><circle cx="30" cy="51" r="7"/></g><path d="M30 14 17 12l9-4 4-7 4 7 9 4z" fill="#4c9a3f"/></symbol>
+<symbol id="o3" viewBox="0 0 60 60"><ellipse cx="30" cy="30" rx="26" ry="23" fill="#a5cf3f"/><ellipse cx="30" cy="30" rx="26" ry="23" fill="url(#gl)"/><path d="M30 7v46M19 9q-11 21 0 42M41 9q11 21 0 42" fill="none" stroke="#eaf7b4" stroke-width="3"/><path d="m30 50-5 9h10z" fill="#6b4a25"/></symbol>
+<symbol id="o4" viewBox="0 0 60 60"><rect x="15" y="4" width="30" height="53" rx="15" fill="#ffc21f"/><rect x="15" y="4" width="30" height="53" rx="15" fill="url(#gl)"/><circle cx="30" cy="53" r="3" fill="#7a4b12"/><path d="M30 6V1" stroke="#6b4a25" stroke-width="4" stroke-linecap="round"/><path d="M31 5q10-7 17-2-6 7-17 2" fill="#7fa25a"/></symbol>
+<symbol id="o5" viewBox="0 0 60 60"><g fill="#4b2468" stroke="#22092f" stroke-width="1.6"><rect x="9" y="12" width="14" height="14" rx="5"/><rect x="23" y="10" width="14" height="14" rx="5"/><rect x="37" y="12" width="14" height="14" rx="5"/><rect x="7" y="26" width="15" height="14" rx="5"/><rect x="22" y="25" width="16" height="15" rx="5"/><rect x="38" y="26" width="15" height="14" rx="5"/><rect x="14" y="40" width="16" height="14" rx="5"/><rect x="30" y="40" width="16" height="14" rx="5"/></g><g fill="#b28ad0"><circle cx="14" cy="17" r="2"/><circle cx="28" cy="15" r="2"/><circle cx="42" cy="17" r="2"/><circle cx="28" cy="30" r="2"/><circle cx="20" cy="45" r="2"/></g><path d="M30 13 13 10l17-9 17 9z" fill="#4c9a3f"/></symbol>
+<symbol id="o6" viewBox="0 0 60 60"><g fill="#ff8a2b" stroke="#c4540c" stroke-width="2"><circle cx="30" cy="16" r="13"/><circle cx="16" cy="34" r="13"/><circle cx="44" cy="34" r="13"/><circle cx="30" cy="45" r="13"/></g><g fill="#ffd9a6"><circle cx="26" cy="12" r="3.5"/><circle cx="12" cy="30" r="3.5"/><circle cx="40" cy="30" r="3.5"/><circle cx="26" cy="42" r="3.5"/></g></symbol>
+<symbol id="o7" viewBox="0 0 60 60"><path d="M18 24Q24 4 38 3M42 26Q38 12 38 3" fill="none" stroke="#5f8a3a" stroke-width="3.5"/><circle cx="17" cy="38" r="15" fill="#fbf3dc" stroke="#c9b98a" stroke-width="2"/><circle cx="44" cy="40" r="14" fill="#fbf3dc" stroke="#c9b98a" stroke-width="2"/><path d="M17 26v22M44 29v21" stroke="#d9caa0" stroke-width="2"/><circle cx="17" cy="51" r="2.6" fill="#5b4426"/><circle cx="44" cy="52" r="2.6" fill="#5b4426"/></symbol>
+<symbol id="b0" viewBox="0 0 60 60"><clipPath id="bc0"><circle cx="30" cy="30" r="26"/></clipPath><circle cx="30" cy="30" r="26" fill="#c8453f"/><g clip-path="url(#bc0)"><path d="M0 22h60M0 38h60" stroke="#fff" stroke-width="7"/></g><circle cx="30" cy="30" r="26" fill="none" stroke="#0003" stroke-width="2.5"/></symbol><symbol id="b1" viewBox="0 0 60 60"><clipPath id="bc1"><circle cx="30" cy="30" r="26"/></clipPath><circle cx="30" cy="30" r="26" fill="#3a6fb5"/><g clip-path="url(#bc1)"><g fill="#fff"><circle cx="30" cy="30" r="6"/><circle cx="16" cy="20" r="4.5"/><circle cx="44" cy="20" r="4.5"/><circle cx="16" cy="41" r="4.5"/><circle cx="44" cy="41" r="4.5"/></g></g><circle cx="30" cy="30" r="26" fill="none" stroke="#0003" stroke-width="2.5"/></symbol><symbol id="b2" viewBox="0 0 60 60"><clipPath id="bc2"><circle cx="30" cy="30" r="26"/></clipPath><circle cx="30" cy="30" r="26" fill="#e3b32e"/><g clip-path="url(#bc2)"><path d="M4 40 17 22l13 18 13-18 13 18" fill="none" stroke="#5a4310" stroke-width="6"/></g><circle cx="30" cy="30" r="26" fill="none" stroke="#0003" stroke-width="2.5"/></symbol><symbol id="b3" viewBox="0 0 60 60"><clipPath id="bc3"><circle cx="30" cy="30" r="26"/></clipPath><circle cx="30" cy="30" r="26" fill="#4f8f56"/><g clip-path="url(#bc3)"><circle cx="30" cy="30" r="13" fill="none" stroke="#fff" stroke-width="7"/></g><circle cx="30" cy="30" r="26" fill="none" stroke="#0003" stroke-width="2.5"/></symbol><symbol id="b4" viewBox="0 0 60 60"><clipPath id="bc4"><circle cx="30" cy="30" r="26"/></clipPath><circle cx="30" cy="30" r="26" fill="#7a5599"/><g clip-path="url(#bc4)"><path d="M30 0h30v60H30z" fill="#cdb6df"/></g><circle cx="30" cy="30" r="26" fill="none" stroke="#0003" stroke-width="2.5"/></symbol><symbol id="b5" viewBox="0 0 60 60"><clipPath id="bc5"><circle cx="30" cy="30" r="26"/></clipPath><circle cx="30" cy="30" r="26" fill="#dd7f35"/><g clip-path="url(#bc5)"><path d="M30 0v60M0 30h60" stroke="#fff" stroke-width="8"/></g><circle cx="30" cy="30" r="26" fill="none" stroke="#0003" stroke-width="2.5"/></symbol><symbol id="b6" viewBox="0 0 60 60"><clipPath id="bc6"><circle cx="30" cy="30" r="26"/></clipPath><circle cx="30" cy="30" r="26" fill="#3f4347"/><g clip-path="url(#bc6)"><path d="M30 14 46 30 30 46 14 30z" fill="#fff"/></g><circle cx="30" cy="30" r="26" fill="none" stroke="#0003" stroke-width="2.5"/></symbol><symbol id="b7" viewBox="0 0 60 60"><clipPath id="bc7"><circle cx="30" cy="30" r="26"/></clipPath><circle cx="30" cy="30" r="26" fill="#e9a7b8"/><g clip-path="url(#bc7)"><path d="M-4 24 24-4M4 48 48 4M26 62 64 24" stroke="#8f3f58" stroke-width="6"/></g><circle cx="30" cy="30" r="26" fill="none" stroke="#0003" stroke-width="2.5"/></symbol>
+<symbol id="c0" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#d13a35"/><path d="M6.4 41A26 26 0 0 0 53.6 41 34 34 0 0 1 6.4 41z" fill="#000" opacity=".13"/><circle cx="30" cy="30" r="25" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="2"/></symbol><symbol id="c1" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#2c5fbf"/><path d="M6.4 41A26 26 0 0 0 53.6 41 34 34 0 0 1 6.4 41z" fill="#000" opacity=".13"/><circle cx="30" cy="30" r="25" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="2"/></symbol><symbol id="c2" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#f2c62e"/><path d="M6.4 41A26 26 0 0 0 53.6 41 34 34 0 0 1 6.4 41z" fill="#000" opacity=".13"/><circle cx="30" cy="30" r="25" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="2"/></symbol><symbol id="c3" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#3c944b"/><path d="M6.4 41A26 26 0 0 0 53.6 41 34 34 0 0 1 6.4 41z" fill="#000" opacity=".13"/><circle cx="30" cy="30" r="25" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="2"/></symbol><symbol id="c4" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#7a45a6"/><path d="M6.4 41A26 26 0 0 0 53.6 41 34 34 0 0 1 6.4 41z" fill="#000" opacity=".13"/><circle cx="30" cy="30" r="25" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="2"/></symbol><symbol id="c5" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#f07f26"/><path d="M6.4 41A26 26 0 0 0 53.6 41 34 34 0 0 1 6.4 41z" fill="#000" opacity=".13"/><circle cx="30" cy="30" r="25" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="2"/></symbol><symbol id="c6" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#8fd3ea"/><path d="M6.4 41A26 26 0 0 0 53.6 41 34 34 0 0 1 6.4 41z" fill="#000" opacity=".13"/><circle cx="30" cy="30" r="25" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="2"/></symbol><symbol id="c7" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#f4a6c3"/><path d="M6.4 41A26 26 0 0 0 53.6 41 34 34 0 0 1 6.4 41z" fill="#000" opacity=".13"/><circle cx="30" cy="30" r="25" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="2"/></symbol>
+<symbol id="cloth" viewBox="0 0 120 42" preserveAspectRatio="none"><path d="M8 4h104l6 30-13 7-13-7-13 7-13-7-13 7-13-7-13 7-13-7-13 7L2 34z" fill="#8b8577"/><path d="M20 4v31M46 4v31M74 4v31M100 4v31M6 18h108" stroke="#fff" stroke-width="5" opacity=".55"/><path d="M6 29h108" stroke="#fff3dc" stroke-width="4"/></symbol>
+<symbol id="flw" viewBox="0 0 72 72"><g><circle cx="36" cy="14" r="13"/><circle cx="57" cy="29" r="13"/><circle cx="49" cy="54" r="13"/><circle cx="23" cy="54" r="13"/><circle cx="15" cy="29" r="13"/></g><circle cx="36" cy="37" r="17" fill="#fff3c4"/></symbol>
+</defs></svg>
+<main id="who" class="scr"><div class="bar"><span style="width:60px"></span><h1>Ogu talka</h1><button class="rb" id="snd"><svg viewBox="0 0 32 32"><path d="M5 12v8h5l7 6V6l-7 6z"/><path id="wav" d="M21 11q4 5 0 10M25 8q7 8 0 16"/><path id="mut" d="m22 12 7 8M29 12l-7 8"/></svg></button></div><div id="list"></div></main>
+
+<main id="map" class="scr"><div class="bar"><button class="rb" id="toWho" aria-label="Uz profiliem"><svg viewBox="0 0 32 32"><circle cx="16" cy="11" r="6"/><path d="M5 28q1-9 11-9t11 9"/></svg></button><h1 id="mapT"></h1><button class="rb" id="toCellar" aria-label="Sašķirotās burkas"><svg viewBox="0 0 32 32"><path d="M9 10h14v15q0 3-3 3h-8q-3 0-3-3zM8 4h16v6H8zM9 18h14"/></svg></button></div><div id="road"></div></main>
+
+<main id="play" class="scr"><div class="bar"><button class="rb" id="back" aria-label="Uz taku"><svg viewBox="0 0 32 32"><path d="M20 6 9 16l11 10"/></svg></button><output id="lv"></output><button class="rb" id="undo" aria-label="Atsaukt gājienu"><svg viewBox="0 0 32 32"><path d="M11 7 5 13l6 6M6 13h13a7 7 0 0 1 0 14h-6"/></svg></button><button class="rb" id="again" aria-label="Sākt līmeni no jauna"><svg viewBox="0 0 32 32"><path d="M26 16a10 10 0 1 1-3-7M24 3v7h-7"/></svg></button></div><div id="shelves"></div></main>
+
+<main id="cellar" class="scr"><div class="bar"><button class="rb" id="back2" aria-label="Uz taku" style="color:var(--ink)"><svg viewBox="0 0 32 32"><path d="M20 6 9 16l11 10"/></svg></button><h1>Sašķirots</h1><span style="width:60px"></span></div><div id="stock"></div></main>
+
+<div id="win"><button id="next" aria-label="Nākamais līmenis"><svg viewBox="0 0 32 32"><path d="M6 16h19M17 7l9 9-9 9"/></svg></button></div>
+<dialog id="ed"><h2 id="edT"></h2><form id="frm" method="dialog"><label>Vārds<input id="nm" maxlength="14" autocomplete="off"></label>
+<fieldset><legend>Ko šķirot</legend><label class="kind"><input type="radio" name="set" id="setO" value="o"><svg viewBox="0 0 126 60" aria-hidden="true"><use href="#o0" width="60" height="60"/><use href="#o1" x="66" width="60" height="60"/></svg>Ogas</label><label class="kind"><input type="radio" name="set" id="setC" value="c"><svg viewBox="0 0 126 60" aria-hidden="true"><use href="#c0" width="60" height="60"/><use href="#c1" x="66" width="60" height="60"/></svg>Krāsainas bumbiņas</label><label class="kind"><input type="radio" name="set" id="setB" value="b"><svg viewBox="0 0 126 60" aria-hidden="true"><use href="#b0" width="60" height="60"/><use href="#b1" x="66" width="60" height="60"/></svg>Bumbiņas ar rakstiem</label></fieldset>
+<div><label for="rng">Līmenis: <output id="lvt"></output></label><div class="step"><button type="button" id="dn" aria-label="Līmenis zemāk">−</button><input type="range" id="rng" min="1" max="120"><button type="button" id="upl" aria-label="Līmenis augstāk">+</button></div></div>
+<div><button type="submit" id="ok">Saglabāt</button><button type="button" id="no" class="plain">Atcelt</button><button type="button" id="del" class="red">Dzēst profilu</button></div></form></dialog>
+<script>
+{
+const LEVELS=[[4,"2424","4662","6624","",""],[4,"3311","1771","3377","",""],[4,"6277","6672","6272","",""],[4,"1014","1014","0404","",""],[4,"1660","6001","1106",""],[4,"1141","4747","1747",""],[4,"4141","0440","0101",""],[4,"2462","4266","4246",""],[4,"4366","3634","6443",""],[4,"4010","1014","4014",""],[4,"4442","0232","3430","2300","",""],[4,"3002","3404","2233","4240","",""],[4,"0144","0660","6114","1046","",""],[4,"2552","5475","2477","4427","",""],[4,"2320","0377","0237","2370","",""],[4,"6367","3117","6136","3771","",""],[4,"0252","5030","5033","2325","",""],[4,"3463","0404","3606","6430","",""],[4,"5531","3314","5431","4451",""],[4,"2240","4420","5524","0550",""],[4,"2665","6265","0052","0502",""],[4,"2260","7660","7207","0726",""],[4,"7022","2075","0775","2550",""],[4,"0524","5425","0542","0024",""],[4,"0116","2112","2006","6620",""],[4,"7757","4334","7435","5345",""],[4,"0201","2421","4004","1214",""],[4,"1737","5315","1331","5775",""],[4,"3121","3525","3512","5123",""],[4,"7533","7050","7033","7055",""],[4,"2752","5573","2030","0075","2373","",""],[4,"1010","4142","4423","3012","3032","",""],[4,"4624","2006","4203","4336","3602","",""],[4,"6657","6572","6275","3233","2357","",""],[4,"7555","3136","7137","6371","5661","",""],[4,"1700","0227","2725","7510","5115","",""],[4,"7757","5012","2507","1210","5012","",""],[4,"4643","6730","3664","4073","7070","",""],[4,"0106","4774","7640","1714","0661","",""],[4,"5475","5735","3731","1447","1134","",""],[4,"6307","6770","3756","0360","5355","",""],[4,"1712","0730","0327","2302","1317","",""],[4,"3341","5454","0001","5513","1340",""],[4,"2432","4723","5477","5534","3275",""],[4,"5446","4105","1566","0605","4110",""],[4,"1140","4334","0660","1163","0436",""],[4,"2676","7257","3335","2562","7536",""],[4,"0071","1303","1766","7661","7330",""],[4,"6467","4473","2623","3724","7362",""],[4,"6233","1723","6631","6717","2721",""],[4,"6017","5061","7176","5701","5506",""],[4,"4654","4161","5661","0500","4510",""],[4,"6231","0231","2630","2006","1613",""],[4,"7137","0434","0130","1704","1374",""],[4,"7054","0570","0514","4514","7117",""],[4,"6633","4155","7746","7334","6111","4575","",""],[4,"2141","1330","4055","3415","3002","2254","",""],[4,"0052","4553","2520","4410","1124","1333","",""],[4,"3063","2455","0025","6435","2044","3626","",""],[4,"3372","2010","6171","7106","7362","0263","",""],[4,"6250","3666","4235","0243","2345","0054","",""],[4,"2346","3417","3316","1262","4624","1777","",""],[4,"2511","3526","3135","7763","6167","5722","",""],[4,"6746","7351","5631","4335","1644","7175","",""],[4,"7175","2165","7027","1650","0221","5606","",""],[4,"1623","5713","5721","7357","3215","2666","",""],[4,"2547","6251","4146","7425","2671","5716","",""],[4,"0442","3642","0273","3764","3066","0772","",""],[4,"4347","3152","1514","3172","3557","2472","",""],[4,"2121","0014","6040","6677","4647","7122",""],[4,"7760","6642","4247","4021","2100","7611",""],[4,"4422","5420","4605","5632","6056","0333",""],[4,"3553","7267","6531","1362","2171","5672",""],[4,"3764","7716","0133","1644","0631","7004",""],[4,"3473","2062","6373","4200","2467","0764",""],[4,"1601","4100","5453","6513","0543","4663",""],[4,"2636","2423","4671","1441","2363","1777",""],[4,"7533","4220","0744","3752","3052","4750",""],[4,"5370","6501","1375","5671","0616","3730",""],[4,"6251","5645","2123","1634","6424","5313",""],[4,"2050","2345","3541","1232","0150","1344",""],[4,"3263","4145","6243","1563","1262","5145",""],[4,"3545","3070","7401","7531","4375","1041",""],[4,"4374","4567","0350","3567","7606","3450",""],[4,"7104","5574","6552","1766","7040","2126","4012","",""],[4,"3307","2347","0340","6671","1761","1044","2262","",""],[4,"2341","4034","0073","0411","1667","6262","7723","",""],[4,"1327","5651","1710","3525","6072","0063","7623","",""],[4,"6274","0170","5174","2417","5566","0162","2054","",""],[4,"0673","7640","4705","1465","3360","4371","1551","",""],[4,"2157","1046","6524","2754","6045","2700","7611","",""],[4,"3714","5524","5327","6376","3162","5741","1246","",""],[4,"6575","5122","4214","1254","1760","7600","6470","",""],[4,"2645","1342","4603","6326","5054","3115","2010","",""],[4,"1772","7024","6613","0011","0364","3722","6434",""],[4,"3504","0341","2231","1416","4632","6020","6555",""],[4,"1142","5050","5777","7242","1130","3450","2334",""],[4,"3164","0713","6227","4646","2107","1400","7323",""],[4,"2337","7760","6130","4261","7302","4214","1604",""],[4,"7756","3454","5034","7020","2765","3462","6023",""],[4,"6775","4622","2567","4754","5300","4236","0033",""],[4,"6440","2036","7525","5406","3433","6777","2205",""],[4,"7114","7662","2457","0407","5062","6151","2450",""],[4,"6216","5424","4560","0332","5146","5123","0031",""],[4,"3302","7273","4445","0161","4260","6505","1775","6123","",""],[4,"5666","4352","2614","5000","0134","2372","3175","1477","",""],[4,"0315","3050","1474","7226","4157","6510","3242","6367","",""],[4,"1431","7637","2544","5107","6326","3246","0020","7515","",""],[4,"3162","3714","5263","0736","4246","7025","1405","1750","",""],[4,"3210","7545","5463","6213","7140","2175","6364","2700","",""],[4,"4176","3451","5264","5347","1372","1067","2026","0530","",""],[4,"2136","0266","4156","2457","1435","4007","1253","0377","",""],[4,"2255","7145","4116","3571","0476","0476","6032","2330",""],[4,"2170","5425","4466","0153","3661","2750","7332","7104",""],[4,"6211","3307","7454","7540","2212","6560","6403","5317",""],[4,"5173","5077","4163","0574","3220","2154","6641","2306",""],[4,"3655","6003","7172","2633","4554","4602","4111","2707",""],[4,"1676","4763","6050","2431","0772","3455","5021","2413",""],[4,"1655","6376","4542","2014","3175","7067","3204","1320",""],[4,"1524","3253","6310","7341","7664","2004","7061","7255",""]];
+const NAMES={o:['Zemenes','Mellenes','Avenes','Ērkšķogas','Smiltsērkšķi','Kazenes','Lācenes','Baltās jāņogas'],b:['Svītras','Punkti','Zigzags','Aplis','Puses','Krusts','Rombs','Slīpsvītras'],c:['Sarkanas','Zilas','Dzeltenas','Zaļas','Violetas','Oranžas','Gaiši zilas','Rozā']},SETS={o:'ogas',c:'krāsainas bumbiņas',b:'bumbiņas ar rakstiem'};
+const $=i=>document.getElementById(i),KEY='ogu-talka-2',N=LEVELS.length,Z=()=>({o:Array(8).fill(0),b:Array(8).fill(0),c:Array(8).fill(0)}),clamp=v=>Math.max(1,Math.min(N,Math.round(+v)||1));
+/* D: visi profili šajā ierīcē; S: izvēlētais profils. done = pabeigto līmeņu skaits */
+let D={snd:true,list:[]},S=null;
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.list))D=x;else{const o=JSON.parse(localStorage.getItem('ogu-talka-1'));if(o?.done)D={snd:o.snd!==false,list:[{id:'p1',name:'Spēlētājs',set:'o',done:o.done,jars:{...Z(),o:o.jars}}]}}}catch{}
+for(const p of D.list)p.jars={...Z(),...p.jars};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}};
+const esc=t=>t.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),grade=l=>l<=10?'iesācējs':l<=30?'viegli':l<=55?'vidēji':l<=84?'grūti':'ļoti grūti';
+let n=0,cap=4,J=[],H=[],sel=null,scr='map',over=false;
+const uni=j=>[...j].every(x=>x===j[0]),full=j=>j.length===cap&&uni(j);
+const og=(k,i,up)=>`<svg class="og${up?' up':''}" style="--i:${i}" aria-hidden="true"><use href="#${S.set}${k}"/></svg>`;
+
+/* skaņas: sintezētas, bez failiem */
+let ac;const tone=(f,t=0,d=.18,v=.12,type='triangle')=>{if(!D.snd)return;try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume?.();const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,a);g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(v,a+.012);g.gain.exponentialRampToValueAtTime(.001,a+d);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+d+.02)}catch{}};
+const sfx={up:()=>tone(520),put:()=>{tone(330,0,.12);tone(247,.05,.14)},no:()=>tone(170,0,.16,.08,'sine'),jar:()=>[392,587,740].forEach((f,i)=>tone(f,i*.08,.3)),win:()=>[294,440,370,587,494,740].forEach((f,i)=>tone(f,i*.12,.42))};
+
+const show=s=>{scr=s;for(const m of document.querySelectorAll('.scr'))m.classList.toggle('on',m.id===s);$('win').classList.remove('on');if(s==='who')drawWho();if(s==='map')drawMap();if(s==='cellar')drawCellar()};
+
+function drawWho(){$('snd').ariaLabel='Skaņa: '+(D.snd?'ieslēgta':'izslēgta');$('wav').style.display=D.snd?'':'none';$('mut').style.display=D.snd?'none':'';
+ $('list').innerHTML=D.list.map((p,i)=>`<div class="pr"><button class="go" data-p="${i}"><svg aria-hidden="true"><use href="#${p.set}${i%8}"/></svg><span><b>${esc(p.name)}</b>${p.done>=N?'Visi līmeņi pabeigti':p.done+1+'. līmenis'} · ${SETS[p.set]}</span></button><button class="rb" data-e="${i}" aria-label="Mainīt profilu ${esc(p.name)}"><svg viewBox="0 0 32 32"><path d="M6 26l1.500-6L21 6.500l4.500 4.500L12 24.500z"/></svg></button></div>`).join('').replaceAll('.500','.5')+(D.list.length<12?'<button class="new" id="add">+ Jauns profils</button>':'')}
+
+/* profila logs */
+let ed=null;const lvl=()=>{const v=clamp($('rng').value);$('lvt').textContent=`${v} · ${grade(v)}`};
+function edit(i,d){const p=D.list[i]??{name:'',set:'o',done:0};ed={i,lv:clamp(p.done+1)};$('edT').textContent=i<0?'Jauns profils':'Mainīt profilu';$('nm').value=d?.name??p.name;$('set'+(d?.set??p.set).toUpperCase()).checked=true;$('rng').value=d?.v??ed.lv;$('del').hidden=i<0;$('del').style.display=i<0?'none':'';$('del').textContent='Dzēst profilu';lvl();$('ed').showModal()}
+const form=()=>({name:$('nm').value,set:document.querySelector('[name=set]:checked').value,v:clamp($('rng').value)});
+$('rng').oninput=lvl;$('dn').onclick=()=>{$('rng').value=clamp($('rng').value)-1;lvl()};$('upl').onclick=()=>{$('rng').value=clamp($('rng').value)+1;lvl()};
+$('frm').onsubmit=e=>{e.preventDefault();const f=form(),name=f.name.trim()||'Spēlētājs '+(ed.i<0?D.list.length+1:ed.i+1);if(ed.i<0)D.list.push({id:'p'+Date.now(),name,set:f.set,done:f.v-1,jars:Z()});else{const p=D.list[ed.i];p.name=name;p.set=f.set;if(f.v!==ed.lv)p.done=f.v-1}save();$('ed').close()};
+$('no').onclick=()=>$('ed').close();$('del').onclick=()=>{if($('del').textContent!=='Tiešām dzēst?'){$('del').textContent='Tiešām dzēst?';return}D.list.splice(ed.i,1);save();$('ed').close()};
+$('ed').onclose=()=>{ed=null;show('who')};
+$('list').onclick=e=>{const g=e.target.closest('[data-p]'),c=e.target.closest('[data-e]');if(g){S=D.list[+g.dataset.p];show('map')}else if(c)edit(+c.dataset.e);else if(e.target.closest('#add'))edit(-1)};
+$('snd').onclick=()=>{D.snd=!D.snd;save();drawWho();sfx.up()};$('toWho').onclick=()=>show('who');
+
+function drawMap(){$('mapT').textContent=S.name;const gap=104,h=N*gap+170,pos=i=>[50+30*Math.sin(i*1.05)+6*Math.sin(i*2.3),h-90-i*gap],open=S.done+1,cols=['#a9c3b0'];
+ let d='';for(let i=0;i<N;i++){const[x,y]=pos(i);if(!i)d=`M${x} ${y}`;else{const[a,b]=pos(i-1);d+=`C${a} ${b-gap/2} ${x} ${y+gap/2} ${x} ${y}`}}
+ const cur=Math.min(S.done,N-1),[cx,cy]=pos(cur);
+ $('road').innerHTML=`<div style="height:${h}px"><svg class="path" viewBox="0 0 100 ${h}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="var(--line)" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>${LEVELS.map((_,i)=>{const[x,y]=pos(i),ok=i<open;return`<button class="fl${i===cur?' now':''}" data-n="${i}" ${ok?'':'disabled'} style="left:${x}%;top:${y}px" aria-label="${i+1}. līmenis${i<S.done?', pabeigts':ok?'':', aizslēgts'}"><svg fill="${i<S.done?cols[0]:ok?'#ffffff':'#d5d0c4'}"><use href="#flw"/></svg><span>${i+1}</span></button>`}).join('')}</div>`;
+ $('road').scrollTop=cy-$('road').clientHeight*.55}
+
+function drawCellar(){const q=S.jars[S.set];$('stock').innerHTML=NAMES[S.set].map((t,k)=>`<div class="st${q[k]?'':' zero'}"><b>${q[k]}</b>${t}<svg viewBox="0 0 100 120" aria-hidden="true"><rect x="10" y="20" width="80" height="98" rx="16" fill="var(--glass)" stroke="var(--line)" stroke-width="3"/>${[[14,80],[50,80],[32,55],[14,32],[52,30]].map(([x,y])=>`<use href="#${S.set}${k}" x="${x}" y="${y}" width="36" height="36"/>`).join('')}<use href="#cloth" x="2" y="0" width="96" height="32"/></svg></div>`).join('')}
+
+function start(i){n=i;cap=LEVELS[i][0];J=LEVELS[i].slice(1);H=[];sel=null;over=false;show('play');draw()}
+function size(){const a=$('shelves'),w=Math.min(a.clientWidth,900)-20,fit=r=>Math.min(w/(Math.ceil(J.length/r)*1.42),a.clientHeight/(r*(cap+1.75)+.2),84),r=fit(2)>fit(1)?2:1,t=document.documentElement.style;t.setProperty('--b',fit(r)+'px');t.setProperty('--c',cap);return Math.ceil(J.length/r)}
+function draw(){const per=size();$('lv').textContent=n+1+'. līmenis';let h='';
+ for(let i=0;i<J.length;i+=per)h+=`<div class="row">${J.slice(i,i+per).map((j,q)=>{const a=i+q,f=full(j);return`<button class="jar${f?' done':''}${sel===a?' sel':''}" aria-pressed="${sel===a}" data-j="${a}" aria-label="${a+1}. burka: ${j?[...j].map(k=>NAMES[S.set][k]).join(', '):'tukša'}"><span class="glass"></span>${[...j].map((k,z)=>og(k,z,sel===a&&z===j.length-1)).join('')}<svg class="lid" aria-hidden="true"><use href="#cloth"/></svg></button>`}).join('')}</div>`;
+ $('shelves').innerHTML=h;$('undo').disabled=!H.length}
+const el=a=>document.querySelector(`[data-j="${a}"]`);
+const shake=a=>{const e=el(a);e.classList.remove('no');void e.offsetWidth;e.classList.add('no');sfx.no()};
+/* noteikums: jebkura krāsa uz jebkuras, ja burkā ir vieta */
+const can=b=>J[b].length<cap;
+function tap(b){if(over)return;
+ if(sel===null){if(!J[b]||full(J[b])){shake(b);return}sel=b;sfx.up();draw();return}
+ if(sel===b){sel=null;sfx.put();draw();return}
+ if(!can(b)){shake(b);return}
+ const a=sel,k=J[a].at(-1),from=el(a).querySelector('.og:last-of-type.up,.og.up')?.getBoundingClientRect();
+ H.push([...J]);J[a]=J[a].slice(0,-1);J[b]+=k;sel=null;draw();
+ const o=[...el(b).querySelectorAll('.og')].at(-1),to=o.getBoundingClientRect();
+ if(from&&o.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const x=from.left-to.left,y=from.top-to.top,rim=el(b).getBoundingClientRect().top-to.top-to.height*.5;o.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${x/2}px,${Math.min(y,rim)-22}px)`,offset:.4},{transform:`translate(0,${rim}px)`,offset:.65},{transform:'none'}],{duration:340,easing:'ease-in-out'})}
+ setTimeout(sfx.put,250);
+ if(full(J[b]))setTimeout(sfx.jar,330);
+ if(J.every(j=>!j||full(j)))win()}
+function win(){over=true;for(const j of J)if(j)S.jars[S.set][j[0]]++;S.done=Math.max(S.done,n+1);save();
+ setTimeout(()=>{if(scr==='play'&&over){sfx.put();$('win').classList.add('on')}},800)}
+
+$('shelves').onclick=e=>{const b=e.target.closest('[data-j]');if(b)tap(+b.dataset.j)};
+$('undo').onclick=()=>{if(over||!H.length)return;J=H.pop();sel=null;sfx.put();draw()};
+$('again').onclick=()=>over||start(n);
+$('back').onclick=$('back2').onclick=()=>show('map');
+$('toCellar').onclick=()=>show('cellar');
+$('next').onclick=()=>n+1<N?start(n+1):show('cellar');
+$('road').onclick=e=>{const b=e.target.closest('[data-n]');if(b&&!b.disabled)start(+b.dataset.n)};
+addEventListener('resize',()=>scr==='play'?draw():scr==='map'&&drawMap());
+const boot=d=>{S=D.list.find(p=>p.id===d?.id)??null;if(S&&d.J){({n,cap,J,H}=d);sel=null;show('play');draw()}else{S=null;show('who');if(d?.ed&&(d.ed.i<0||D.list[d.ed.i]))edit(d.ed.i,d.ed)}};
+window.claude?.hot?.snapshot?.(()=>scr==='play'&&!over?{id:S.id,n,cap,J,H}:ed?{ed:{i:ed.i,...form()}}:{});
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+navigator.storage?.persist?.().catch(()=>{});
+}
+</script>
+<script>navigator.serviceWorker?.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
