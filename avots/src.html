@@ -59,11 +59,13 @@ dialog button.red{background:#c9304a}dialog p{margin:0}
 .new{min-height:72px;border:2px dashed var(--line);border-radius:22px;font-size:19px}
 dialog form{display:grid;gap:16px;text-align:left}dialog label,legend{font-size:16px}dialog .kind{font-size:14px}
 #nm{width:100%;height:52px;margin-top:6px;padding:0 14px;font:inherit;font-size:19px;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:14px}
-fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}legend{padding:0 0 6px}
+fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}legend{padding:0 0 6px}#lims{grid-template-columns:repeat(4,1fr)}dialog #lims .kind{align-content:center;min-height:52px;font-size:17px;white-space:nowrap}dialog #lims .inf{font-size:30px;line-height:.8}
+.bar output small{display:block;font-size:14px;margin-top:4px}
+#rest>div:last-child{flex:1;display:grid;place-content:center;justify-items:center;gap:18px;padding:0 26px 60px;text-align:center;font-size:20px}#rest p{margin:0;max-width:22em}#rest b{font-size:34px;font-weight:900}#go{min-height:64px;padding:0 34px;border-radius:20px;background:#4a7a5c;color:#fff;font-size:20px}#go[hidden]{display:none}
 .kind{display:grid;justify-items:center;align-content:start;gap:4px;padding:10px 4px;text-align:center;line-height:1.15;border:3px solid var(--line);border-radius:18px;cursor:pointer}.kind input{position:absolute;opacity:0}.kind svg{width:80%;height:auto}.kind:has(:checked){border-color:#4a7a5c;background:light-dark(#dcebdf,#30463a)}.kind:has(:focus-visible){outline:4px solid #d8345f}
 .step{display:grid;grid-template-columns:52px 1fr 52px;gap:10px;align-items:center;margin-top:6px}dialog .step button{margin:0;min-height:52px;font-size:28px;background:var(--bg);color:var(--ink);border:2px solid var(--line)}#rng{width:100%;height:44px;accent-color:#4a7a5c}
 #lvt{font-weight:900;font-size:19px}dialog button.plain{background:none;color:var(--ink);border:2px solid var(--line)}
-@media(max-width:359px){.rb{width:52px;height:52px}.bar{gap:7px;padding:10px}.bar h1,.bar output{font-size:17px}dialog .kind{font-size:12px;padding:8px 1px}}
+@media(max-width:359px){.rb{width:52px;height:52px}.bar{gap:7px;padding:10px}.bar h1,.bar output{font-size:17px}dialog .kind{font-size:12px;padding:8px 1px}dialog #lims .kind:not(.inf){font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -91,10 +93,13 @@ fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(3
 
 <main id="cellar" class="scr"><div class="bar"><button class="rb" id="back2" aria-label="Uz taku" style="color:var(--ink)"><svg viewBox="0 0 32 32"><path d="M20 6 9 16l11 10"/></svg></button><h1>Sašķirots</h1><span style="width:60px"></span></div><div id="stock"></div></main>
 
+<main id="rest" class="scr"><div class="bar"><button class="rb" id="toWho2" aria-label="Uz profiliem"><svg viewBox="0 0 32 32"><circle cx="16" cy="11" r="6"/><path d="M5 28q1-9 11-9t11 9"/></svg></button><h1 id="restT"></h1><span style="width:60px"></span></div><div role="status"><b id="restH"></b><p id="restP"></p><button id="go" hidden>Turpināt</button></div></main>
+
 <div id="win"><button id="next" aria-label="Nākamais līmenis"><svg viewBox="0 0 32 32"><path d="M6 16h19M17 7l9 9-9 9"/></svg></button></div>
 <dialog id="ed"><h2 id="edT"></h2><form id="frm" method="dialog"><label>Vārds<input id="nm" maxlength="14" autocomplete="off"></label>
 <fieldset><legend>Ko šķirot</legend><label class="kind"><input type="radio" name="set" id="setO" value="o"><svg viewBox="0 0 126 60" aria-hidden="true"><use href="#o0" width="60" height="60"/><use href="#o1" x="66" width="60" height="60"/></svg>Ogas</label><label class="kind"><input type="radio" name="set" id="setC" value="c"><svg viewBox="0 0 126 60" aria-hidden="true"><use href="#c0" width="60" height="60"/><use href="#c1" x="66" width="60" height="60"/></svg>Krāsainas bumbiņas</label><label class="kind"><input type="radio" name="set" id="setB" value="b"><svg viewBox="0 0 126 60" aria-hidden="true"><use href="#b0" width="60" height="60"/><use href="#b1" x="66" width="60" height="60"/></svg>Bumbiņas ar rakstiem</label></fieldset>
 <div><label for="rng">Līmenis: <output id="lvt"></output></label><div class="step"><button type="button" id="dn" aria-label="Līmenis zemāk">−</button><input type="range" id="rng" min="1" max="120"><button type="button" id="upl" aria-label="Līmenis augstāk">+</button></div></div>
+<fieldset id="lims"><legend>Spēles laiks 3 stundās</legend><label class="kind"><input type="radio" name="lim" id="lim5" value="5">5 min</label><label class="kind"><input type="radio" name="lim" id="lim10" value="10">10 min</label><label class="kind"><input type="radio" name="lim" id="lim15" value="15">15 min</label><label class="kind inf"><input type="radio" name="lim" id="lim0" value="0" aria-label="Bez limita">∞</label></fieldset>
 <div><button type="submit" id="ok">Saglabāt</button><button type="button" id="no" class="plain">Atcelt</button><button type="button" id="del" class="red">Dzēst profilu</button></div></form></dialog>
 <script>
 {
@@ -111,25 +116,35 @@ let n=0,cap=4,J=[],H=[],sel=null,scr='map',over=false;
 const uni=j=>[...j].every(x=>x===j[0]),full=j=>j.length===cap&&uni(j);
 const og=(k,i,up)=>`<svg class="og${up?' up':''}" style="--i:${i}" aria-hidden="true"><use href="#${S.set}${k}"/></svg>`;
 
+/* laika limits: p.lim minūtes; p.win={t: loga sākums, ms: nospēlēts}. Logs sākas ar pirmo spēlēšanu un ilgst 3 h */
+const WIN=3*36e5,fresh=p=>!p.win||Date.now()-p.win.t>=WIN,left=p=>!p.lim?Infinity:Math.max(0,p.lim*6e4-(fresh(p)?0:p.win.ms)),until=p=>{const d=new Date(p.win.t+WIN);return `${d.getHours()}.${String(d.getMinutes()).padStart(2,'0')}`};
+let last=0;
+const title=()=>{const t=n+1+'. līmenis'+(left(S)<=6e4?'<small>Pēdējā minūte</small>':'');if($('lv').innerHTML!==t)$('lv').innerHTML=t};
+const rest=()=>{const w=left(S)<=0;$('restT').textContent=S.name;$('restH').textContent=w?'Pauze':'Var turpināt';$('restP').textContent=(w?`Spēles laiks ir beidzies. Nākamreiz varēs spēlēt plkst. ${until(S)}.`:'')+(S.cur?' Iesāktais līmenis ir saglabāts.':'');$('go').hidden=w};
+setInterval(()=>{const t=Date.now(),d=Math.max(0,Math.min(t-last,1500));last=t;if(scr==='rest'){rest();return}
+ if(scr!=='play'||!S?.lim||document.visibilityState!=='visible')return;
+ if(fresh(S))S.win={t,ms:0};else if(S.win.t>t)S.win.t=t;
+ S.win.ms+=d;if(left(S)<=0){if(!over)S.cur={n,J,H};save();show('rest')}else{save();title()}},1000);
+
 /* skaņas: sintezētas, bez failiem */
 let ac;const tone=(f,t=0,d=.18,v=.12,type='triangle')=>{if(!D.snd)return;try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume?.();const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,a);g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(v,a+.012);g.gain.exponentialRampToValueAtTime(.001,a+d);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+d+.02)}catch{}};
 const sfx={up:()=>tone(520),put:()=>{tone(330,0,.12);tone(247,.05,.14)},no:()=>tone(170,0,.16,.08,'sine'),jar:()=>[392,587,740].forEach((f,i)=>tone(f,i*.08,.3)),win:()=>[294,440,370,587,494,740].forEach((f,i)=>tone(f,i*.12,.42))};
 
-const show=s=>{scr=s;for(const m of document.querySelectorAll('.scr'))m.classList.toggle('on',m.id===s);$('win').classList.remove('on');if(s==='who')drawWho();if(s==='map')drawMap();if(s==='cellar')drawCellar()};
+const show=s=>{scr=s;for(const m of document.querySelectorAll('.scr'))m.classList.toggle('on',m.id===s);$('win').classList.remove('on');if(s==='who')drawWho();if(s==='rest')rest();if(s==='map')drawMap();if(s==='cellar')drawCellar()};
 
 function drawWho(){$('snd').ariaLabel='Skaņa: '+(D.snd?'ieslēgta':'izslēgta');$('wav').style.display=D.snd?'':'none';$('mut').style.display=D.snd?'none':'';
- $('list').innerHTML=D.list.map((p,i)=>`<div class="pr"><button class="go" data-p="${i}"><svg aria-hidden="true"><use href="#${p.set}${i%8}"/></svg><span><b>${esc(p.name)}</b>${p.done>=N?'Visi līmeņi pabeigti':p.done+1+'. līmenis'} · ${SETS[p.set]}</span></button><button class="rb" data-e="${i}" aria-label="Mainīt profilu ${esc(p.name)}"><svg viewBox="0 0 32 32"><path d="M6 26l1.500-6L21 6.500l4.500 4.500L12 24.500z"/></svg></button></div>`).join('').replaceAll('.500','.5')+(D.list.length<12?'<button class="new" id="add">+ Jauns profils</button>':'')}
+ $('list').innerHTML=D.list.map((p,i)=>`<div class="pr"><button class="go" data-p="${i}"><svg aria-hidden="true"><use href="#${p.set}${i%8}"/></svg><span><b>${esc(p.name)}</b>${p.done>=N?'Visi līmeņi pabeigti':p.done+1+'. līmenis'} · ${SETS[p.set]}${p.lim?`<br>${left(p)?`vēl ${Math.ceil(left(p)/6e4)} min`:`pauze līdz plkst. ${until(p)}`}`:''}</span></button><button class="rb" data-e="${i}" aria-label="Mainīt profilu ${esc(p.name)}"><svg viewBox="0 0 32 32"><path d="M6 26l1.500-6L21 6.500l4.500 4.500L12 24.500z"/></svg></button></div>`).join('').replaceAll('.500','.5')+(D.list.length<12?'<button class="new" id="add">+ Jauns profils</button>':'')}
 
 /* profila logs */
 let ed=null;const lvl=()=>{const v=clamp($('rng').value);$('lvt').textContent=`${v} · ${grade(v)}`};
-function edit(i,d){const p=D.list[i]??{name:'',set:'o',done:0};ed={i,lv:clamp(p.done+1)};$('edT').textContent=i<0?'Jauns profils':'Mainīt profilu';$('nm').value=d?.name??p.name;$('set'+(d?.set??p.set).toUpperCase()).checked=true;$('rng').value=d?.v??ed.lv;$('del').hidden=i<0;$('del').style.display=i<0?'none':'';$('del').textContent='Dzēst profilu';lvl();$('ed').showModal()}
-const form=()=>({name:$('nm').value,set:document.querySelector('[name=set]:checked').value,v:clamp($('rng').value)});
+function edit(i,d){const p=D.list[i]??{name:'',set:'o',done:0};ed={i,lv:clamp(p.done+1)};$('edT').textContent=i<0?'Jauns profils':'Mainīt profilu';$('nm').value=d?.name??p.name;$('set'+(d?.set??p.set).toUpperCase()).checked=true;$('rng').value=d?.v??ed.lv;$('lim'+(d?.lim??p.lim??0)).checked=true;$('del').hidden=i<0;$('del').style.display=i<0?'none':'';$('del').textContent='Dzēst profilu';lvl();$('ed').showModal()}
+const form=()=>({name:$('nm').value,set:document.querySelector('[name=set]:checked').value,v:clamp($('rng').value),lim:+document.querySelector('[name=lim]:checked').value});
 $('rng').oninput=lvl;$('dn').onclick=()=>{$('rng').value=clamp($('rng').value)-1;lvl()};$('upl').onclick=()=>{$('rng').value=clamp($('rng').value)+1;lvl()};
-$('frm').onsubmit=e=>{e.preventDefault();const f=form(),name=f.name.trim()||'Spēlētājs '+(ed.i<0?D.list.length+1:ed.i+1);if(ed.i<0)D.list.push({id:'p'+Date.now(),name,set:f.set,done:f.v-1,jars:Z()});else{const p=D.list[ed.i];p.name=name;p.set=f.set;if(f.v!==ed.lv)p.done=f.v-1}save();$('ed').close()};
+$('frm').onsubmit=e=>{e.preventDefault();const f=form(),name=f.name.trim()||'Spēlētājs '+(ed.i<0?D.list.length+1:ed.i+1);if(ed.i<0)D.list.push({id:'p'+Date.now(),name,set:f.set,done:f.v-1,jars:Z(),lim:f.lim});else{const p=D.list[ed.i];p.name=name;p.set=f.set;p.lim=f.lim;if(f.v!==ed.lv)p.done=f.v-1}save();$('ed').close()};
 $('no').onclick=()=>$('ed').close();$('del').onclick=()=>{if($('del').textContent!=='Tiešām dzēst?'){$('del').textContent='Tiešām dzēst?';return}D.list.splice(ed.i,1);save();$('ed').close()};
 $('ed').onclose=()=>{ed=null;show('who')};
-$('list').onclick=e=>{const g=e.target.closest('[data-p]'),c=e.target.closest('[data-e]');if(g){S=D.list[+g.dataset.p];show('map')}else if(c)edit(+c.dataset.e);else if(e.target.closest('#add'))edit(-1)};
-$('snd').onclick=()=>{D.snd=!D.snd;save();drawWho();sfx.up()};$('toWho').onclick=()=>show('who');
+$('list').onclick=e=>{const g=e.target.closest('[data-p]'),c=e.target.closest('[data-e]');if(g){S=D.list[+g.dataset.p];show(left(S)?'map':'rest')}else if(c)edit(+c.dataset.e);else if(e.target.closest('#add'))edit(-1)};
+$('snd').onclick=()=>{D.snd=!D.snd;save();drawWho();sfx.up()};$('toWho').onclick=$('toWho2').onclick=()=>show('who');$('go').onclick=()=>S.cur?start(S.cur.n):show('map');
 
 function drawMap(){$('mapT').textContent=S.name;const gap=104,h=N*gap+170,pos=i=>[50+30*Math.sin(i*1.05)+6*Math.sin(i*2.3),h-90-i*gap],open=S.done+1,cols=['#a9c3b0'];
  let d='';for(let i=0;i<N;i++){const[x,y]=pos(i);if(!i)d=`M${x} ${y}`;else{const[a,b]=pos(i-1);d+=`C${a} ${b-gap/2} ${x} ${y+gap/2} ${x} ${y}`}}
@@ -139,9 +154,10 @@ function drawMap(){$('mapT').textContent=S.name;const gap=104,h=N*gap+170,pos=i=
 
 function drawCellar(){const q=S.jars[S.set];$('stock').innerHTML=NAMES[S.set].map((t,k)=>`<div class="st${q[k]?'':' zero'}"><b>${q[k]}</b>${t}<svg viewBox="0 0 100 120" aria-hidden="true"><rect x="10" y="20" width="80" height="98" rx="16" fill="var(--glass)" stroke="var(--line)" stroke-width="3"/>${[[14,80],[50,80],[32,55],[14,32],[52,30]].map(([x,y])=>`<use href="#${S.set}${k}" x="${x}" y="${y}" width="36" height="36"/>`).join('')}<use href="#cloth" x="2" y="0" width="96" height="32"/></svg></div>`).join('')}
 
-function start(i){n=i;cap=LEVELS[i][0];J=LEVELS[i].slice(1);H=[];sel=null;over=false;show('play');draw()}
+const bag=a=>[...a.join('')].sort().join('');
+function start(i){if(!left(S)){show('rest');return}n=i;cap=LEVELS[i][0];J=LEVELS[i].slice(1);H=[];const c=S.cur;if(c?.n===i){if(c.J.length===J.length&&bag(c.J)===bag(J))({J,H}=c);delete S.cur;save()}sel=null;over=false;show('play');draw()}
 function size(){const a=$('shelves'),w=Math.min(a.clientWidth,900)-20,fit=r=>Math.min(w/(Math.ceil(J.length/r)*1.42),a.clientHeight/(r*(cap+1.75)+.2),84),r=fit(2)>fit(1)?2:1,t=document.documentElement.style;t.setProperty('--b',fit(r)+'px');t.setProperty('--c',cap);return Math.ceil(J.length/r)}
-function draw(){const per=size();$('lv').textContent=n+1+'. līmenis';let h='';
+function draw(){const per=size();title();let h='';
  for(let i=0;i<J.length;i+=per)h+=`<div class="row">${J.slice(i,i+per).map((j,q)=>{const a=i+q,f=full(j);return`<button class="jar${f?' done':''}${sel===a?' sel':''}" aria-pressed="${sel===a}" data-j="${a}" aria-label="${a+1}. burka: ${j?[...j].map(k=>NAMES[S.set][k]).join(', '):'tukša'}"><span class="glass"></span>${[...j].map((k,z)=>og(k,z,sel===a&&z===j.length-1)).join('')}<svg class="lid" aria-hidden="true"><use href="#cloth"/></svg></button>`}).join('')}</div>`;
  $('shelves').innerHTML=h;$('undo').disabled=!H.length}
 const el=a=>document.querySelector(`[data-j="${a}"]`);

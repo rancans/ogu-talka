@@ -3,6 +3,7 @@
 Mierīga šķirošanas spēle bērniem pārlūkā: ogas vai bumbiņas jāsašķiro pa burkām. 120 līmeņi, bez reklāmām, pirkumiem un kontiem.
 
 - **Atvērt telefonā:** spēles adresi atver Safari, tad Kopīgot un Pievienot sākuma ekrānam. Pēc pirmās atvēršanas strādā arī bez interneta.
+- **Laika limits** profilam: 5, 10, 15 minūtes vai bez limita 3 stundu logā, kas sākas ar pirmo spēlēšanu.
 - **Profili un progress** glabājas tikai ierīces pārlūkā (`localStorage`). Tos nekur nesūta un šajā repozitorijā neglabā.
 
 ## Izmaiņas
