@@ -44,6 +44,17 @@ button:focus-visible{outline:4px solid #d8345f;outline-offset:3px;border-radius:
 #pad button{height:var(--k);border-radius:20px;background:var(--btn);border:2px solid var(--line);font-size:28px;font-weight:900;display:grid;place-items:center}#pad button:active{opacity:.6}
 #pad svg{width:34px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}#pad #okk{background:#4a7a5c;border-color:#4a7a5c;color:#fff}#pad #okk:disabled{opacity:.4}
 @media(max-height:480px) and (orientation:landscape){#sum{flex-direction:row;gap:60px}#pad{--k:56px;gap:8px}}
+#dots{display:flex;gap:10px;justify-content:center;flex:none;margin-top:-2px}#dots i{width:14px;height:14px;border-radius:50%;border:2px solid #4a7a5c}#dots i.d{background:#4a7a5c}#dots i.c{background:#a9c3b0}
+#sum[hidden],#rd[hidden]{display:none}
+#rd{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,4.5vh,40px);padding:0 12px 20px}
+#rq{font-weight:900;text-align:center;line-height:1.25;max-width:100%;overflow-wrap:normal}#rq svg{display:block;width:clamp(84px,20vh,140px);height:auto;padding:12px;box-sizing:content-box;border:2px solid var(--line);border-radius:26px;background:var(--glass)}
+#ro{display:flex;gap:12px;justify-content:center;max-width:100%}#ro.w{flex-direction:column;gap:clamp(8px,1.6vh,12px)}
+#ro button{border:2px solid var(--line);border-radius:22px;background:var(--glass);display:grid;place-items:center}#ro button:active{opacity:.6}#ro button.no{animation:no .32s}
+#ro.p button{width:min(108px,29vw);aspect-ratio:10/11}#ro.p span{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;width:92%}
+#ro.p svg{width:68%;height:auto}#ro.p .n2 svg{width:46%}#ro.p .n3 svg{width:40%}
+#ro.w button{width:min(300px,84vw);height:clamp(46px,8.5vh,64px);font-size:clamp(20px,6.4vw,26px);font-weight:900;letter-spacing:2px;border-radius:20px}
+@media(max-height:480px) and (orientation:landscape){#rd{flex-direction:row;gap:48px}#rd:has(.p){flex-direction:column;gap:14px}}
+#rdl{grid-template-columns:repeat(4,1fr)}dialog #rdl .kind{align-content:center;min-height:52px;font-size:19px}#rdt{font-weight:900}
 /* taka */
 #road{flex:1;overflow-y:auto;position:relative}#road>div{position:relative;margin:auto;width:min(100%,520px)}
 #road svg.path{position:absolute;inset:0;width:100%;height:100%}
@@ -100,12 +111,12 @@ fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(3
 
 <main id="rest" class="scr"><div class="bar"><button class="rb" id="toWho2" aria-label="Uz profiliem"><svg viewBox="0 0 32 32"><circle cx="16" cy="11" r="6"/><path d="M5 28q1-9 11-9t11 9"/></svg></button><h1 id="restT"></h1><span style="width:60px"></span></div><div role="status"><b id="restH"></b><p id="restP"></p><button id="go" hidden>Turpināt</button></div></main>
 
-<main id="math" class="scr"><div class="bar"><button class="rb" id="back3" aria-label="Uz taku"><svg viewBox="0 0 32 32"><path d="M20 6 9 16l11 10"/></svg></button><h1>Cik ir kopā?</h1><span style="width:60px"></span></div><div id="sum"><div id="eq"><span id="ab"></span><output id="ans" aria-label="Atbilde"></output></div><div id="pad"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="x" aria-label="Dzēst ciparu"><svg viewBox="0 0 32 32"><path d="M11 7h17v18H11l-8-9zM16 13l6 6M22 13l-6 6"/></svg></button><button data-k="0">0</button><button data-k="ok" id="okk" aria-label="Pārbaudīt atbildi"><svg viewBox="0 0 32 32"><path d="m6 17 7 7L26 9"/></svg></button></div></div></main>
+<main id="math" class="scr"><div class="bar"><button class="rb" id="back3" aria-label="Uz taku"><svg viewBox="0 0 32 32"><path d="M20 6 9 16l11 10"/></svg></button><h1 id="mT"></h1><span style="width:60px"></span></div><div id="dots" role="img"></div><div id="sum"><div id="eq"><span id="ab"></span><output id="ans" aria-label="Atbilde"></output></div><div id="pad"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="x" aria-label="Dzēst ciparu"><svg viewBox="0 0 32 32"><path d="M11 7h17v18H11l-8-9zM16 13l6 6M22 13l-6 6"/></svg></button><button data-k="0">0</button><button data-k="ok" id="okk" aria-label="Pārbaudīt atbildi"><svg viewBox="0 0 32 32"><path d="m6 17 7 7L26 9"/></svg></button></div></div><div id="rd" hidden><div id="rq"></div><div id="ro"></div></div></main>
 
 <dialog id="ed"><h2 id="edT"></h2><form id="frm" method="dialog"><label>Vārds<input id="nm" maxlength="14" autocomplete="off"></label>
 <fieldset><legend>Ko šķirot</legend><label class="kind"><input type="radio" name="set" id="setO" value="o"><svg viewBox="0 0 126 60" aria-hidden="true"><use href="#o0" width="60" height="60"/><use href="#o1" x="66" width="60" height="60"/></svg>Ogas</label><label class="kind"><input type="radio" name="set" id="setC" value="c"><svg viewBox="0 0 126 60" aria-hidden="true"><use href="#c0" width="60" height="60"/><use href="#c1" x="66" width="60" height="60"/></svg>Krāsainas bumbiņas</label><label class="kind"><input type="radio" name="set" id="setB" value="b"><svg viewBox="0 0 126 60" aria-hidden="true"><use href="#b0" width="60" height="60"/><use href="#b1" x="66" width="60" height="60"/></svg>Bumbiņas ar rakstiem</label></fieldset>
 <div><label for="rng">Līmenis: <output id="lvt"></output></label><div class="step"><button type="button" id="dn" aria-label="Līmenis zemāk">−</button><input type="range" id="rng" min="1" max="120"><button type="button" id="upl" aria-label="Līmenis augstāk">+</button></div></div>
-<fieldset id="lims"><legend>Spēles laiks 3 stundās</legend><label class="kind"><input type="radio" name="lim" id="lim5" value="5">5 min</label><label class="kind"><input type="radio" name="lim" id="lim10" value="10">10 min</label><label class="kind"><input type="radio" name="lim" id="lim15" value="15">15 min</label><label class="kind inf"><input type="radio" name="lim" id="lim0" value="0" aria-label="Bez limita">∞</label></fieldset>
+<fieldset id="lims"><legend>Spēles laiks 3 stundās</legend><label class="kind"><input type="radio" name="lim" id="lim5" value="5">5 min</label><label class="kind"><input type="radio" name="lim" id="lim10" value="10">10 min</label><label class="kind"><input type="radio" name="lim" id="lim15" value="15">15 min</label><label class="kind inf"><input type="radio" name="lim" id="lim0" value="0" aria-label="Bez limita">∞</label></fieldset><fieldset id="rdl"><legend>Lasīšanas pakāpe: <output id="rdt"></output></legend><label class="kind"><input type="radio" name="rd" id="rd1" value="1">1</label><label class="kind"><input type="radio" name="rd" id="rd2" value="2">2</label><label class="kind"><input type="radio" name="rd" id="rd3" value="3">3</label><label class="kind"><input type="radio" name="rd" id="rd4" value="4">4</label></fieldset>
 <div><button type="submit" id="ok">Saglabāt</button><button type="button" id="no" class="plain">Atcelt</button><button type="button" id="del" class="red">Dzēst profilu</button></div></form></dialog>
 <script>
 {
@@ -115,7 +126,7 @@ const $=i=>document.getElementById(i),KEY='ogu-talka-2',N=LEVELS.length,Z=()=>({
 /* D: visi profili šajā ierīcē; S: izvēlētais profils. done = pabeigto līmeņu skaits */
 let D={snd:true,list:[]},S=null;
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.list))D=x;else{const o=JSON.parse(localStorage.getItem('ogu-talka-1'));if(o?.done)D={snd:o.snd!==false,list:[{id:'p1',name:'Spēlētājs',set:'o',done:o.done,jars:{...Z(),o:o.jars}}]}}}catch{}
-for(const p of D.list)p.jars={...Z(),...p.jars};
+for(const p of D.list){p.jars={...Z(),...p.jars};if(Array.isArray(p.q))p.q={k:0,m:p.q}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}};
 const esc=t=>t.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),grade=l=>l<=10?'iesācējs':l<=30?'viegli':l<=55?'vidēji':l<=84?'grūti':'ļoti grūti';
 let n=0,cap=4,J=[],H=[],sel=null,scr='map',over=false;
@@ -142,11 +153,11 @@ function drawWho(){$('snd').ariaLabel='Skaņa: '+(D.snd?'ieslēgta':'izslēgta')
  $('list').innerHTML=D.list.map((p,i)=>`<div class="pr"><button class="go" data-p="${i}"><svg aria-hidden="true"><use href="#${p.set}${i%8}"/></svg><span><b>${esc(p.name)}</b>${p.done>=N?'Visi līmeņi pabeigti':p.done+1+'. līmenis'} · ${SETS[p.set]}${p.lim?`<br>${left(p)?`vēl ${Math.ceil(left(p)/6e4)} min`:`pauze līdz plkst. ${until(p)}`}`:''}</span></button><button class="rb" data-e="${i}" aria-label="Mainīt profilu ${esc(p.name)}"><svg viewBox="0 0 32 32"><path d="M6 26l1.500-6L21 6.500l4.500 4.500L12 24.500z"/></svg></button></div>`).join('').replaceAll('.500','.5')+(D.list.length<12?'<button class="new" id="add">+ Jauns profils</button>':'')}
 
 /* profila logs */
-let ed=null;const lvl=()=>{const v=clamp($('rng').value);$('lvt').textContent=`${v} · ${grade(v)}`};
-function edit(i,d){const p=D.list[i]??{name:'',set:'o',done:0};ed={i,lv:clamp(p.done+1)};$('edT').textContent=i<0?'Jauns profils':'Mainīt profilu';$('nm').value=d?.name??p.name;$('set'+(d?.set??p.set).toUpperCase()).checked=true;$('rng').value=d?.v??ed.lv;$('lim'+(d?.lim??p.lim??0)).checked=true;$('del').hidden=i<0;$('del').style.display=i<0?'none':'';$('del').textContent='Dzēst profilu';lvl();$('ed').showModal()}
-const form=()=>({name:$('nm').value,set:document.querySelector('[name=set]:checked').value,v:clamp($('rng').value),lim:+document.querySelector('[name=lim]:checked').value});
+let ed=null;const rdt=()=>$('rdt').textContent=RDN[document.querySelector('[name=rd]:checked').value-1];$('rdl').onchange=rdt;const lvl=()=>{const v=clamp($('rng').value);$('lvt').textContent=`${v} · ${grade(v)}`};
+function edit(i,d){const p=D.list[i]??{name:'',set:'o',done:0};ed={i,lv:clamp(p.done+1)};$('edT').textContent=i<0?'Jauns profils':'Mainīt profilu';$('nm').value=d?.name??p.name;$('set'+(d?.set??p.set).toUpperCase()).checked=true;$('rng').value=d?.v??ed.lv;$('lim'+(d?.lim??p.lim??0)).checked=true;$('rd'+(d?.rd??p.rd??1)).checked=true;rdt();$('del').hidden=i<0;$('del').style.display=i<0?'none':'';$('del').textContent='Dzēst profilu';lvl();$('ed').showModal()}
+const form=()=>({name:$('nm').value,set:document.querySelector('[name=set]:checked').value,v:clamp($('rng').value),lim:+document.querySelector('[name=lim]:checked').value,rd:+document.querySelector('[name=rd]:checked').value});
 $('rng').oninput=lvl;$('dn').onclick=()=>{$('rng').value=clamp($('rng').value)-1;lvl()};$('upl').onclick=()=>{$('rng').value=clamp($('rng').value)+1;lvl()};
-$('frm').onsubmit=e=>{e.preventDefault();const f=form(),name=f.name.trim()||'Spēlētājs '+(ed.i<0?D.list.length+1:ed.i+1);if(ed.i<0)D.list.push({id:'p'+Date.now(),name,set:f.set,done:f.v-1,jars:Z(),lim:f.lim});else{const p=D.list[ed.i];p.name=name;p.set=f.set;p.lim=f.lim;if(f.v!==ed.lv)p.done=f.v-1}save();$('ed').close()};
+$('frm').onsubmit=e=>{e.preventDefault();const f=form(),name=f.name.trim()||'Spēlētājs '+(ed.i<0?D.list.length+1:ed.i+1);if(ed.i<0)D.list.push({id:'p'+Date.now(),name,set:f.set,done:f.v-1,jars:Z(),lim:f.lim,rd:f.rd});else{const p=D.list[ed.i];p.name=name;p.set=f.set;p.lim=f.lim;if((p.rd||1)!==f.rd){p.rd=f.rd;p.rs=0;if(p.q)delete p.q.r}if(f.v!==ed.lv)p.done=f.v-1}save();$('ed').close()};
 $('no').onclick=()=>$('ed').close();$('del').onclick=()=>{if($('del').textContent!=='Tiešām dzēst?'){$('del').textContent='Tiešām dzēst?';return}D.list.splice(ed.i,1);save();$('ed').close()};
 $('ed').onclose=()=>{ed=null;show('who')};
 $('list').onclick=e=>{const g=e.target.closest('[data-p]'),c=e.target.closest('[data-e]');if(g){S=D.list[+g.dataset.p];show(left(S)?'map':'rest')}else if(c)edit(+c.dataset.e);else if(e.target.closest('#add'))edit(-1)};
@@ -160,16 +171,47 @@ function drawMap(){$('mapT').textContent=S.name;const gap=104,h=N*gap+170,pos=i=
 
 function drawCellar(){const q=S.jars[S.set];$('stock').innerHTML=NAMES[S.set].map((t,k)=>`<div class="st${q[k]?'':' zero'}"><b>${q[k]}</b>${t}<svg viewBox="0 0 100 120" aria-hidden="true"><rect x="10" y="20" width="80" height="98" rx="16" fill="var(--glass)" stroke="var(--line)" stroke-width="3"/>${[[14,80],[50,80],[32,55],[14,32],[52,30]].map(([x,y])=>`<use href="#${S.set}${k}" x="${x}" y="${y}" width="36" height="36"/>`).join('')}<use href="#cloth" x="2" y="0" width="96" height="32"/></svg></div>`).join('')}
 
-/* uzdevums starp līmeņiem: p.q=[a,b] glabājas profilā, līdz atbilde ir pareiza, tāpēc to nevar apiet caur karti */
+/* uzdevumi starp līmeņiem: p.q={k: kārtas nr. 0–2, m:[a,b] rēķins, r: lasīšanas uzdevums}. Glabājas profilā, tāpēc tos nevar apiet caur karti.
+   Lasīšana: p.rd = pakāpe 1–4, p.rs = pareizo atbilžu virkne; pēc 8 pēc kārtas pakāpe aug. */
+const PICS=/*PICS*/,PK=Object.keys(PICS),RDN=['vārds un attēli','attēls un vārdi','vārdu savienojums','teikums'];
+const COL=[['sarkan','#d8453f'],['zil','#3f74c9'],['zaļ','#5da552'],['dzelten','#f2c230'],['violet','#7b5bb5'],['oranž','#e8892b']],NUM={m:['viens','divi','trīs'],f:['viena','divas','trīs']};
+const adj=(s,g,pl)=>pl?s+(g==='m'?'i':'as'):g==='m'?(s==='zaļ'?'zaļš':s+'s'):s+'a',one=a=>a[Math.floor(Math.random()*a.length)],mix=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const W=k=>PICS[k][0],G=k=>PICS[k][1],PL=k=>PICS[k][2],HUE=PK.filter(k=>PICS[k][3]),CNT=PK.filter(k=>PICS[k][2]),SHORT=PK.filter(k=>W(k).length<=6);
+const cols=k=>COL.filter(c=>!(k==='zieds'&&c[0]==='dzelten')),near=(t,n)=>{const a=mix(PK.filter(k=>k!==t&&W(k)[0]===W(t)[0])),b=mix(PK.filter(k=>k!==t&&W(k)[0]!==W(t)[0])).sort((x,y)=>Math.abs(W(x).length-W(t).length)-Math.abs(W(y).length-W(t).length));return[...a,...b.slice(0,4).sort(()=>Math.random()-.5)].slice(0,n)};
+const rep=(k,n,c)=>Array.from({length:n},()=>[k,c||0]);
+let prevR='';
+function mkRead(){const st=S.rd||1;let q,o,pic,r;
+ for(let i=0;i<20;i++){
+  if(st===1){const t=one(SHORT);q=W(t).toUpperCase();o=[t,...near(t,2)].map(k=>rep(k,1))}
+  else if(st===2){const t=one(PK);pic=t;q='';o=[t,...near(t,2)].map(k=>W(k).toUpperCase())}
+  else if(st===3&&Math.random()<.5){const n=one(HUE),[c,c2]=mix(cols(n)),n2=one(HUE.filter(k=>k!==n));q=adj(c[0],G(n))+' '+W(n);o=[rep(n,1,c[1]),rep(n,1,c2[1]),rep(n2,1,c[1])]}
+  else if(st===3){const n=one(CNT),[a,b]=mix([1,2,3]),n2=one(CNT.filter(k=>k!==n));q=NUM[G(n)][a-1]+' '+(a>1?PL(n):W(n));o=[rep(n,a),rep(n,b),rep(n2,a)]}
+  else if(Math.random()<.5){const[a,b,c,d]=mix(PK);q=W(a)+' un '+W(b)+'.';o=[[[a,0],[b,0]],[[a,0],[c,0]],[[d,0],[b,0]]]}
+  else{const n=one(HUE.filter(k=>PL(k))),[a,b]=mix([2,3]),[c,c2]=mix(cols(n));q=`Te ir ${NUM[G(n)][a-1]} ${adj(c[0],G(n),1)} ${PL(n)}.`;o=[rep(n,a,c[1]),rep(n,b,c[1]),rep(n,a,c2[1])]}
+  if(st>3)q=q[0].toUpperCase()+q.slice(1);
+  if((q||pic)!==prevR)break}
+ prevR=q||pic;const ord=mix([0,1,2]);r={q,o:ord.map(i=>o[i]),a:ord.indexOf(0)};if(pic)r.pic=pic;return r}
+const pic=(k,c)=>`<svg viewBox="0 0 60 60" aria-hidden="true">${PICS[k][4].replaceAll('{c}',c||PICS[k][3])}</svg>`;
 let goal=0,val='',prev='';const rnd=()=>1+Math.floor(Math.random()*10),ask=()=>{let q;do q=[rnd(),rnd()];while(q.join()===prev);prev=q.join();return q};
 const drawAns=()=>{$('ans').textContent=val;$('okk').disabled=!val};
-function drawMath(){val='';$('ab').textContent=`${S.q[0]} + ${S.q[1]} =`;drawAns()}
-function key(k){if(k==='x')val=val.slice(0,-1);else if(k!=='ok'){if(val.length<2)val=val==='0'?k:val+k}
- else if(val){if(+val===S.q[0]+S.q[1]){delete S.q;save();sfx.put();goal<N?start(goal):show('cellar');return}
+function drawMath(){const q=S.q,rd=q.k>1;if(rd&&!q.r){q.r=mkRead();save()}val='';
+ $('dots').innerHTML=[0,1,2].map(i=>`<i class="${i<q.k?'d':i===q.k?'c':''}"></i>`).join('');$('dots').ariaLabel=`${q.k+1}. uzdevums no 3`;
+ $('sum').hidden=rd;$('rd').hidden=!rd;
+ if(!rd){$('mT').textContent='Cik ir kopā?';$('ab').textContent=`${q.m[0]} + ${q.m[1]} =`;drawAns();return}
+ const r=q.r,w=!!r.pic,e=$('rq');$('mT').textContent=w?'Kas tas ir?':'Izlasi un atrodi';
+ if(w){e.innerHTML=pic(r.pic);e.style.cssText=''}else{e.textContent=r.q;const words=r.q.split(' '),long=Math.max(...words.map(x=>x.length)),one=words.length===1;
+  e.style.cssText=`font-size:${Math.max(18,Math.min(one?46:34,(Math.min(innerWidth,520)-24)/((one?r.q.length:long)*(one?.82:.66))))}px;letter-spacing:${one?2:0}px`}
+ $('ro').className=w?'w':'p';$('ro').innerHTML=r.o.map((x,i)=>w?`<button data-o="${i}">${x}</button>`:`<button data-o="${i}" aria-label="${i+1}. attēls"><span class="n${x.length}">${x.map(([k,c])=>pic(k,c)).join('')}</span></button>`).join('')}
+const done=()=>{delete S.q;save();sfx.put();goal<N?start(goal):show('cellar')};
+function key(k){const q=S.q;if(q.k>1)return;if(k==='x')val=val.slice(0,-1);else if(k!=='ok'){if(val.length<2)val=val==='0'?k:val+k}
+ else if(val){if(+val===q.m[0]+q.m[1]){q.k++;if(q.k<2)q.m=ask();save();sfx.put();drawMath();return}
   val='';const e=$('ans');e.classList.remove('no');void e.offsetWidth;e.classList.add('no');sfx.no()}
  drawAns()}
 $('pad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)};
-addEventListener('keydown',e=>{if(scr!=='math')return;const k=/^\d$/.test(e.key)?e.key:{Enter:'ok',Backspace:'x'}[e.key];if(k){e.preventDefault();key(k)}});
+$('ro').onclick=e=>{const b=e.target.closest('[data-o]'),q=S.q;if(!b||!q?.r||b.classList.contains('no'))return;
+ if(+b.dataset.o===q.r.a){S.rs=(S.rs||0)+1;if(S.rs>=8&&(S.rd||1)<4){S.rd=(S.rd||1)+1;S.rs=0}done();return}
+ S.rs=0;b.classList.add('no');sfx.no();for(const x of $('ro').children)x.classList.add('no');setTimeout(()=>{if(S?.q===q){q.r=mkRead();save();if(scr==='math')drawMath()}},600)};
+addEventListener('keydown',e=>{if(scr!=='math'||S.q?.k>1)return;const k=/^\d$/.test(e.key)?e.key:{Enter:'ok',Backspace:'x'}[e.key];if(k){e.preventDefault();key(k)}});
 const bag=a=>[...a.join('')].sort().join('');
 function start(i){if(!left(S)){show('rest');return}if(S.q){goal=i;show('math');return}n=i;cap=LEVELS[i][0];J=LEVELS[i].slice(1);H=[];const c=S.cur;if(c?.n===i){if(c.J.length===J.length&&bag(c.J)===bag(J))({J,H}=c);delete S.cur;save()}sel=null;over=false;show('play');draw()}
 function size(){const a=$('shelves'),w=Math.min(a.clientWidth,900)-20,fit=r=>Math.min(w/(Math.ceil(J.length/r)*1.42),a.clientHeight/(r*(cap+1.75)+.2),84),r=fit(2)>fit(1)?2:1,t=document.documentElement.style;t.setProperty('--b',fit(r)+'px');t.setProperty('--c',cap);return Math.ceil(J.length/r)}
@@ -191,7 +233,7 @@ function tap(b){if(over)return;
  setTimeout(sfx.put,250);
  if(full(J[b]))setTimeout(sfx.jar,330);
  if(J.every(j=>!j||full(j)))win()}
-function win(){over=true;for(const j of J)if(j)S.jars[S.set][j[0]]++;S.done=Math.max(S.done,n+1);S.q=ask();save();
+function win(){over=true;for(const j of J)if(j)S.jars[S.set][j[0]]++;S.done=Math.max(S.done,n+1);S.q={k:0,m:ask()};save();
  setTimeout(()=>{if(scr==='play'&&over){goal=n+1;show('math')}},1000)}
 
 $('shelves').onclick=e=>{const b=e.target.closest('[data-j]');if(b)tap(+b.dataset.j)};

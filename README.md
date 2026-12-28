@@ -4,7 +4,8 @@ Mierīga šķirošanas spēle bērniem pārlūkā: ogas vai bumbiņas jāsašķi
 
 - **Atvērt telefonā:** spēles adresi atver Safari, tad Kopīgot un Pievienot sākuma ekrānam. Pēc pirmās atvēršanas strādā arī bez interneta.
 - **Laika limits** profilam: 5, 10, 15 minūtes vai bez limita 3 stundu logā, kas sākas ar pirmo spēlēšanu.
-- **Starp līmeņiem** jāatrisina saskaitīšanas uzdevums (skaitļi 1–10, summa līdz 20); nākamais līmenis atveras tikai pēc pareizas atbildes.
+- **Starp līmeņiem** ir trīs uzdevumi: divas saskaitīšanas (skaitļi 1–10, summa līdz 20) un viena lasīšana. Nākamais līmenis atveras tikai pēc visiem trim.
+- **Lasīšanai** ir četras pakāpes (vārds un attēli, attēls un vārdi, vārdu savienojums, teikums); sākuma pakāpi izvēlas profilā, un pēc 8 pareizām atbildēm pēc kārtas tā aug pati. Attēli un vārdi ir `avots/pics.json`.
 - **Profili un progress** glabājas tikai ierīces pārlūkā (`localStorage`). Tos nekur nesūta un šajā repozitorijā neglabā.
 
 ## Izmaiņas
