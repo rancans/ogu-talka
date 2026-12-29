@@ -33,7 +33,7 @@ button:disabled{opacity:.35}
 <video id="cam" playsinline muted autoplay></video><canvas id="c"></canvas>
 <div id="top"><div id="time"></div><div id="msg" role="status"></div></div>
 <div id="ui" hidden>
-<label>Efekts <input id="k" type="range" min="0" max="100" value="75" aria-label="Efekta stiprums"></label>
+<label>Izliekums <input id="k" type="range" min="0" max="100" value="75" aria-label="Lēcas izliekums"></label>
 <div class="row"><button id="flip">Kamera</button><button id="rec" aria-label="Sākt ierakstu"><i></i></button><button id="shape">Aplis</button></div></div>
 <div class="full" id="start"><h1>Zivs acs kamera</h1><p>Video paliek tikai tavā telefonā.</p><button class="main" id="go">Ieslēgt kameru</button><p id="err" role="alert"></p></div>
 <div class="full" id="done" hidden><video id="play" controls playsinline loop></video><p id="info"></p>
@@ -41,40 +41,49 @@ button:disabled{opacity:.35}
 <script>
 'use strict';
 const $=id=>document.getElementById(id),cam=$('cam'),c=$('c');
-let stream,cams=[],camI=-1,circle=false,rec=null,t0=0,file=null,url=null,lock=null,switching=false,frames=0;
+let stream,cams=[],circle=false,rec=null,t0=0,file=null,url=null,lock=null,switching=false,frames=0;
 const gl=c.getContext('webgl',{alpha:false,antialias:false});
 let U={},ready=false;
 function initGL(){
  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
  const p=gl.createProgram();
  gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,0.,1.);}'));
- // Leņķiskā (ekvidistantā) projekcija: r_avots = tan(r*th)/tan(th); vidus palielinās, malas saspiežas.
- gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 s;uniform float th,circ;
- void main(){vec2 h=s/max(s.x,s.y);vec2 q=v*h;float R=circ>.5?min(h.x,h.y):length(h);float r=length(q)/R;
- float g=th<.01?1.:(r<.001?th/tan(th):tan(min(r,1.)*th)/(r*tan(th)));
- vec3 col=texture2D(t,(q*g/h)*.5+.5).rgb;
+ // Equisolid lēca: r = sin(θ/2)/sin(θm/2), θm = leņķis pie malas. Kameras attēls ir taisnlīniju: avota rādiuss = tan(θ)/tan(θm).
+ // Visi izmēri avota pikseļos: o = izejas kadra puse, h = kameras kadra puse, Ro/Rs = malas rādiuss izejā/avotā.
+ gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 o,h;uniform float Ro,th,circ;
+ void main(){vec2 q=v*o/Ro;float r=length(q);float n=min(r,1.);float S=sin(th*.5);
+ float g=n<.001?2.*S/tan(th):tan(2.*asin(n*S))/(n*tan(th));
+ vec3 col=texture2D(t,(q*g*Ro/h)*.5+.5).rgb;
  if(circ>.5)col*=1.-smoothstep(.985,1.,r);gl_FragColor=vec4(col,1.);}`));
  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));gl.useProgram(p);
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
  const a=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
  for(const[k,w]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,w);
- gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);for(const n of['s','th','circ'])U[n]=gl.getUniformLocation(p,n);ready=true;
+ gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);for(const n of['o','h','Ro','th','circ'])U[n]=gl.getUniformLocation(p,n);ready=true;
 }
 function draw(){
  requestAnimationFrame(draw);
  if(!ready||cam.readyState<2||!cam.videoWidth||!$('done').hidden)return;
  // Ieraksta laikā kadra izmērs ir fiksēts, citādi MediaRecorder var pārtrūkt.
- if(!rec&&(c.width!==cam.videoWidth||c.height!==cam.videoHeight)){c.width=cam.videoWidth;c.height=cam.videoHeight}
+ const W=cam.videoWidth,H=cam.videoHeight,L=Math.max(W,H),S=Math.min(W,H);
+ // Aplim kvadrāts no visas īsās malas; pilnam kadram 16:9 izgriezums.
+ let cs=S,cl=S;if(!circle){cs=Math.min(S,L*9/16);cl=cs*16/9}
+ const k=Math.min(1,(circle?1080:1920)/cl),even=x=>Math.round(x*k/2)*2,ow=W>H?cl:cs,oh=W>H?cs:cl;
+ if(!rec&&(c.width!==even(ow)||c.height!==even(oh))){c.width=even(ow);c.height=even(oh)}
  gl.viewport(0,0,c.width,c.height);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,cam);
- gl.uniform2f(U.s,c.width,c.height);gl.uniform1f(U.th,$('k').value/100*1.35);gl.uniform1f(U.circ,circle?1:0);
+ gl.uniform2f(U.o,ow/2,oh/2);gl.uniform2f(U.h,W/2,H/2);gl.uniform1f(U.Ro,circle?S/2:Math.hypot(ow,oh)/2);gl.uniform1f(U.th,(15+$('k').value*.57)*Math.PI/180);gl.uniform1f(U.circ,circle?1:0);
  gl.drawArrays(gl.TRIANGLES,0,3);frames++;
  if(rec){const s=Math.floor((performance.now()-t0)/1000);$('time').textContent='● '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 }
+// iPhone kameras: 0,5× (ultra wide), 1×, priekšējā. Virtuālās (dual/triple) izlaižam, jo tās dublē pārējās.
+function kind(d){const l=d.label.toLowerCase();if(/front|priekš|user|facetime/.test(l))return'Selfijs';if(/ultra/.test(l))return'0,5×';if(/dual|triple|desk|tele|truedepth/.test(l))return'';return/back|rear|aizmug/.test(l)?'1×':''}
+function pick(){const o=['0,5×','1×','Selfijs'].map(k=>({k,d:cams.find(d=>kind(d)===k)})).filter(x=>x.d);return o.length>1?o:cams.map((d,i)=>({k:'Kamera '+(i+1),d}))}
+let cur=null,camName='';
 const stopCam=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null};
 async function open(dev){
  stopCam();
- const video={width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}};
+ const video={width:{ideal:1920},height:{ideal:1440},aspectRatio:{ideal:4/3},frameRate:{ideal:30}};
  if(dev)video.deviceId={exact:dev};else video.facingMode='environment';
  const audio={echoCancellation:false,noiseSuppression:false};
  $('msg').textContent='';
@@ -83,17 +92,20 @@ async function open(dev){
  cam.srcObject=stream;await cam.play();
  const vt=stream.getVideoTracks()[0],st=vt.getSettings();
  cams=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
- camI=cams.findIndex(d=>d.deviceId===st.deviceId);
+ cur=st.deviceId;const m=pick().find(x=>x.d.deviceId===cur);camName=m?m.k:vt.label;$('flip').textContent=camName.length>10?'Kamera':camName;
+ // Ja atsevišķas 0,5× kameras nav, mēģina to pašu ar zoom.
+ const z=vt.getCapabilities&&vt.getCapabilities().zoom;
+ if(z&&z.min<1&&st.facingMode!=='user'&&!cams.some(d=>kind(d)==='0,5×')){try{await vt.applyConstraints({advanced:[{zoom:z.min}]});camName='zoom '+z.min}catch(e){}}
  c.classList.toggle('m',st.facingMode==='user');
- if(!$('msg').textContent){$('msg').textContent=vt.label;const l=vt.label;setTimeout(()=>{if($('msg').textContent===l)$('msg').textContent=''},2500)}
+ if(!$('msg').textContent){const l=camName+' · '+cam.videoWidth+'×'+cam.videoHeight;$('msg').textContent=l;setTimeout(()=>{if($('msg').textContent===l)$('msg').textContent=''},2500)}
 }
 function explain(e){return e.name==='NotAllowedError'?'Kamera nav atļauta. Atļauj to Safari vietnes iestatījumos un mēģini vēlreiz.':'Kameru neizdevās ieslēgt: '+(e.message||e.name)}
 $('go').onclick=async()=>{$('err').textContent='';$('go').disabled=true;
  try{if(!navigator.mediaDevices)throw Error('pārlūks nedod piekļuvi kamerai (vajag HTTPS)');if(!gl)throw Error('nav WebGL');if(!ready)initGL();
-  await open();$('start').hidden=true;$('ui').hidden=false}catch(e){$('err').textContent=explain(e)}$('go').disabled=false};
+  await open();const u=cams.find(d=>kind(d)==='0,5×');if(u&&u.deviceId!==cur){try{await open(u.deviceId)}catch(e){await open()}}$('start').hidden=true;$('ui').hidden=false}catch(e){$('err').textContent=explain(e)}$('go').disabled=false};
 $('flip').onclick=async()=>{if(rec||switching||cams.length<2){if(cams.length<2)$('msg').textContent='Cita kamera nav atrasta';return}
- switching=true;try{await open(cams[(camI+1)%cams.length].deviceId)}catch(e){try{await open()}catch(x){$('msg').textContent=explain(x)}}switching=false};
-$('shape').onclick=()=>{circle=!circle;$('shape').textContent=circle?'Pilns kadrs':'Aplis'};
+ switching=true;try{const o=pick(),i=o.findIndex(x=>x.d.deviceId===cur);await open(o[(i+1)%o.length].d.deviceId)}catch(e){try{await open()}catch(x){$('msg').textContent=explain(x)}}switching=false};
+$('shape').onclick=()=>{if(rec)return;circle=!circle;$('shape').textContent=circle?'Pilns kadrs':'Aplis'};
 function startRec(){
  if(!window.MediaRecorder||!c.captureStream){$('msg').textContent='Šis pārlūks neprot ierakstīt video';return}
  const type=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
@@ -103,15 +115,15 @@ function startRec(){
  r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
  r.onerror=e=>{$('msg').textContent='Ieraksta kļūda: '+(e.error&&e.error.message||'')};
  r.onstop=()=>{const sec=(performance.now()-t0)/1000,fps=(frames-f0)/sec;cs.getVideoTracks().forEach(t=>t.stop());rec=null;
-  $('rec').classList.remove('on');$('rec').setAttribute('aria-label','Sākt ierakstu');$('time').textContent='';$('flip').disabled=false;if(lock){lock.release().catch(()=>{});lock=null}
+  $('rec').classList.remove('on');$('rec').setAttribute('aria-label','Sākt ierakstu');$('time').textContent='';$('flip').disabled=$('shape').disabled=false;if(lock){lock.release().catch(()=>{});lock=null}
   const mt=(r.mimeType||type||'video/mp4').split(';')[0],b=new Blob(chunks,{type:mt});
   if(!b.size){$('msg').textContent='Ieraksts ir tukšs';return}
   const d=new Date(),z=n=>String(n).padStart(2,'0');
   file=new File([b],`zivs-acs_${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.${mt.includes('mp4')?'mp4':'webm'}`,{type:mt});
   if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);$('play').src=url;$('note').textContent='';
-  $('info').textContent=`${w}×${h}, ${fps.toFixed(0)} kadri/s, ${sec.toFixed(0)} s, ${(b.size/1e6).toFixed(1)} MB, ${out.getAudioTracks().length?'ar skaņu':'bez skaņas'}`;
+  $('info').textContent=`Kamera ${camName} (${cam.videoWidth}×${cam.videoHeight}), video ${w}×${h}, ${fps.toFixed(0)} kadri/s, ${sec.toFixed(0)} s, ${(b.size/1e6).toFixed(1)} MB, ${out.getAudioTracks().length?'ar skaņu':'bez skaņas'}`;
   $('done').hidden=false;$('ui').hidden=true;$('play').play().catch(()=>{})};
- rec=r;t0=performance.now();r.start(1000);$('rec').classList.add('on');$('rec').setAttribute('aria-label','Beigt ierakstu');$('flip').disabled=true;
+ rec=r;t0=performance.now();r.start(1000);$('rec').classList.add('on');$('rec').setAttribute('aria-label','Beigt ierakstu');$('flip').disabled=$('shape').disabled=true;
  if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{if(rec)lock=l;else l.release()}).catch(()=>{});
 }
 const stopRec=()=>{if(rec&&rec.state!=='inactive')rec.stop()};
@@ -120,9 +132,9 @@ $('save').onclick=async()=>{
  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});$('note').textContent='Ja izvēlējies «Saglabāt video», tas ir Fotoattēlos.'}catch(e){if(e.name!=='AbortError')$('note').textContent='Neizdevās: '+e.message}}
  else{const a=document.createElement('a');a.href=url;a.download=file.name;a.click();$('note').textContent='Fails lejupielādēts.'}};
 $('again').onclick=async()=>{$('play').pause();$('play').removeAttribute('src');$('play').load();$('done').hidden=true;$('ui').hidden=false;
- if(!stream||stream.getVideoTracks()[0].readyState!=='live'){try{await open()}catch(e){$('msg').textContent=explain(e)}}else cam.play().catch(()=>{})};
+ if(!stream||stream.getVideoTracks()[0].readyState!=='live'){try{await open(cur)}catch(e){$('msg').textContent=explain(e)}}else cam.play().catch(()=>{})};
 document.addEventListener('visibilitychange',async()=>{if(document.hidden){stopRec();return}
- if(stream&&$('done').hidden){if(stream.getVideoTracks()[0].readyState!=='live'){try{await open()}catch(e){$('msg').textContent=explain(e)}}else cam.play().catch(()=>{})}});
+ if(stream&&$('done').hidden){if(stream.getVideoTracks()[0].readyState!=='live'){try{await open(cur)}catch(e){$('msg').textContent=explain(e)}}else cam.play().catch(()=>{})}});
 c.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false;stopRec()});c.addEventListener('webglcontextrestored',()=>initGL());
 draw();
 </script></body></html>
