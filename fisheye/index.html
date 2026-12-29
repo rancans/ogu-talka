@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="lv"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zivs acs">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; media-src blob:; img-src 'self' blob: data:; connect-src 'none'">
+<title>Zivs acs kamera</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:#fff;font:16px system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+[hidden]{display:none!important}
+#cam{position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none}
+#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain}
+#c.m{transform:scaleX(-1)}
+#top{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:0;right:0;text-align:center;font-size:14px;pointer-events:none;text-shadow:0 0 4px #000}
+#time{font-variant-numeric:tabular-nums;font-size:18px}
+#ui{position:fixed;bottom:0;left:0;right:0;padding:14px 18px calc(env(safe-area-inset-bottom) + 16px);background:linear-gradient(transparent,#000b)}
+#ui label{display:flex;gap:12px;align-items:center;max-width:520px;margin:0 auto 14px}
+input[type=range]{flex:1;min-width:0;height:32px;accent-color:#ff9f0a}
+.row{display:flex;justify-content:space-between;align-items:center;max-width:520px;margin:auto}
+button{font:inherit;color:#fff;background:#333c;border:0;border-radius:24px;min-height:48px;padding:0 18px}
+.row>button:not(#rec){width:100px;padding:0 6px}
+button:disabled{opacity:.35}
+#rec{width:76px;height:76px;border-radius:50%;background:none;border:4px solid #fff;padding:6px}
+#rec i{display:block;width:100%;height:100%;border-radius:50%;background:#ff3b30;transition:.15s}
+#rec.on i{border-radius:8px;transform:scale(.55)}
+.full{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 20px);text-align:center}
+#play{flex:1;min-height:0;max-width:100%;background:#111}
+.main{background:#ff9f0a;color:#000;font-weight:600}
+#info,#note{font-size:13px;color:#bbb;margin:0}
+</style></head><body>
+<video id="cam" playsinline muted autoplay></video><canvas id="c"></canvas>
+<div id="top"><div id="time"></div><div id="msg" role="status"></div></div>
+<div id="ui" hidden>
+<label>Efekts <input id="k" type="range" min="0" max="100" value="75" aria-label="Efekta stiprums"></label>
+<div class="row"><button id="flip">Kamera</button><button id="rec" aria-label="Sākt ierakstu"><i></i></button><button id="shape">Aplis</button></div></div>
+<div class="full" id="start"><h1>Zivs acs kamera</h1><p>Video paliek tikai tavā telefonā.</p><button class="main" id="go">Ieslēgt kameru</button><p id="err" role="alert"></p></div>
+<div class="full" id="done" hidden><video id="play" controls playsinline loop></video><p id="info"></p>
+<div style="display:flex;gap:12px"><button class="main" id="save">Saglabāt</button><button id="again">Filmēt vēlreiz</button></div><p id="note"></p></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),cam=$('cam'),c=$('c');
+let stream,cams=[],camI=-1,circle=false,rec=null,t0=0,file=null,url=null,lock=null,switching=false,frames=0;
+const gl=c.getContext('webgl',{alpha:false,antialias:false});
+let U={},ready=false;
+function initGL(){
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
+ const p=gl.createProgram();
+ gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,0.,1.);}'));
+ // Leņķiskā (ekvidistantā) projekcija: r_avots = tan(r*th)/tan(th); vidus palielinās, malas saspiežas.
+ gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 s;uniform float th,circ;
+ void main(){vec2 h=s/max(s.x,s.y);vec2 q=v*h;float R=circ>.5?min(h.x,h.y):length(h);float r=length(q)/R;
+ float g=th<.01?1.:(r<.001?th/tan(th):tan(min(r,1.)*th)/(r*tan(th)));
+ vec3 col=texture2D(t,(q*g/h)*.5+.5).rgb;
+ if(circ>.5)col*=1.-smoothstep(.985,1.,r);gl_FragColor=vec4(col,1.);}`));
+ gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));gl.useProgram(p);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const a=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+ for(const[k,w]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,w);
+ gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);for(const n of['s','th','circ'])U[n]=gl.getUniformLocation(p,n);ready=true;
+}
+function draw(){
+ requestAnimationFrame(draw);
+ if(!ready||cam.readyState<2||!cam.videoWidth||!$('done').hidden)return;
+ // Ieraksta laikā kadra izmērs ir fiksēts, citādi MediaRecorder var pārtrūkt.
+ if(!rec&&(c.width!==cam.videoWidth||c.height!==cam.videoHeight)){c.width=cam.videoWidth;c.height=cam.videoHeight}
+ gl.viewport(0,0,c.width,c.height);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,cam);
+ gl.uniform2f(U.s,c.width,c.height);gl.uniform1f(U.th,$('k').value/100*1.35);gl.uniform1f(U.circ,circle?1:0);
+ gl.drawArrays(gl.TRIANGLES,0,3);frames++;
+ if(rec){const s=Math.floor((performance.now()-t0)/1000);$('time').textContent='● '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+}
+const stopCam=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null};
+async function open(dev){
+ stopCam();
+ const video={width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}};
+ if(dev)video.deviceId={exact:dev};else video.facingMode='environment';
+ const audio={echoCancellation:false,noiseSuppression:false};
+ $('msg').textContent='';
+ try{stream=await navigator.mediaDevices.getUserMedia({video,audio})}
+ catch(e){stream=await navigator.mediaDevices.getUserMedia({video});$('msg').textContent='Mikrofons nav pieejams, video būs bez skaņas'}
+ cam.srcObject=stream;await cam.play();
+ const vt=stream.getVideoTracks()[0],st=vt.getSettings();
+ cams=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+ camI=cams.findIndex(d=>d.deviceId===st.deviceId);
+ c.classList.toggle('m',st.facingMode==='user');
+ if(!$('msg').textContent){$('msg').textContent=vt.label;const l=vt.label;setTimeout(()=>{if($('msg').textContent===l)$('msg').textContent=''},2500)}
+}
+function explain(e){return e.name==='NotAllowedError'?'Kamera nav atļauta. Atļauj to Safari vietnes iestatījumos un mēģini vēlreiz.':'Kameru neizdevās ieslēgt: '+(e.message||e.name)}
+$('go').onclick=async()=>{$('err').textContent='';$('go').disabled=true;
+ try{if(!navigator.mediaDevices)throw Error('pārlūks nedod piekļuvi kamerai (vajag HTTPS)');if(!gl)throw Error('nav WebGL');if(!ready)initGL();
+  await open();$('start').hidden=true;$('ui').hidden=false}catch(e){$('err').textContent=explain(e)}$('go').disabled=false};
+$('flip').onclick=async()=>{if(rec||switching||cams.length<2){if(cams.length<2)$('msg').textContent='Cita kamera nav atrasta';return}
+ switching=true;try{await open(cams[(camI+1)%cams.length].deviceId)}catch(e){try{await open()}catch(x){$('msg').textContent=explain(x)}}switching=false};
+$('shape').onclick=()=>{circle=!circle;$('shape').textContent=circle?'Pilns kadrs':'Aplis'};
+function startRec(){
+ if(!window.MediaRecorder||!c.captureStream){$('msg').textContent='Šis pārlūks neprot ierakstīt video';return}
+ const type=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+ const cs=c.captureStream(30),chunks=[],out=new MediaStream([...cs.getVideoTracks(),...stream.getAudioTracks()]);
+ let r;try{r=new MediaRecorder(out,{mimeType:type,videoBitsPerSecond:14e6,audioBitsPerSecond:128000})}catch(e){$('msg').textContent='Ierakstu nevar sākt: '+e.message;return}
+ const f0=frames,w=c.width,h=c.height;
+ r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ r.onerror=e=>{$('msg').textContent='Ieraksta kļūda: '+(e.error&&e.error.message||'')};
+ r.onstop=()=>{const sec=(performance.now()-t0)/1000,fps=(frames-f0)/sec;cs.getVideoTracks().forEach(t=>t.stop());rec=null;
+  $('rec').classList.remove('on');$('rec').setAttribute('aria-label','Sākt ierakstu');$('time').textContent='';$('flip').disabled=false;if(lock){lock.release().catch(()=>{});lock=null}
+  const mt=(r.mimeType||type||'video/mp4').split(';')[0],b=new Blob(chunks,{type:mt});
+  if(!b.size){$('msg').textContent='Ieraksts ir tukšs';return}
+  const d=new Date(),z=n=>String(n).padStart(2,'0');
+  file=new File([b],`zivs-acs_${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.${mt.includes('mp4')?'mp4':'webm'}`,{type:mt});
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);$('play').src=url;$('note').textContent='';
+  $('info').textContent=`${w}×${h}, ${fps.toFixed(0)} kadri/s, ${sec.toFixed(0)} s, ${(b.size/1e6).toFixed(1)} MB, ${out.getAudioTracks().length?'ar skaņu':'bez skaņas'}`;
+  $('done').hidden=false;$('ui').hidden=true;$('play').play().catch(()=>{})};
+ rec=r;t0=performance.now();r.start(1000);$('rec').classList.add('on');$('rec').setAttribute('aria-label','Beigt ierakstu');$('flip').disabled=true;
+ if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{if(rec)lock=l;else l.release()}).catch(()=>{});
+}
+const stopRec=()=>{if(rec&&rec.state!=='inactive')rec.stop()};
+$('rec').onclick=()=>{if(switching)return;if(rec){if(performance.now()-t0>500)stopRec()}else startRec()};
+$('save').onclick=async()=>{
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});$('note').textContent='Ja izvēlējies «Saglabāt video», tas ir Fotoattēlos.'}catch(e){if(e.name!=='AbortError')$('note').textContent='Neizdevās: '+e.message}}
+ else{const a=document.createElement('a');a.href=url;a.download=file.name;a.click();$('note').textContent='Fails lejupielādēts.'}};
+$('again').onclick=async()=>{$('play').pause();$('play').removeAttribute('src');$('play').load();$('done').hidden=true;$('ui').hidden=false;
+ if(!stream||stream.getVideoTracks()[0].readyState!=='live'){try{await open()}catch(e){$('msg').textContent=explain(e)}}else cam.play().catch(()=>{})};
+document.addEventListener('visibilitychange',async()=>{if(document.hidden){stopRec();return}
+ if(stream&&$('done').hidden){if(stream.getVideoTracks()[0].readyState!=='live'){try{await open()}catch(e){$('msg').textContent=explain(e)}}else cam.play().catch(()=>{})}});
+c.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false;stopRec()});c.addEventListener('webglcontextrestored',()=>initGL());
+draw();
+</script></body></html>
