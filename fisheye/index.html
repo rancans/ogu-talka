@@ -53,8 +53,16 @@ function initGL(){
  gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 o,h;uniform float Ro,th,circ;
  void main(){vec2 q=v*o/Ro;float r=length(q);float n=min(r,1.);float S=sin(th*.5);
  float g=n<.001?2.*S/tan(th):tan(2.*asin(n*S))/(n*tan(th));
- vec3 col=texture2D(t,(q*g*Ro/h)*.5+.5).rgb;
- if(circ>.5)col*=1.-smoothstep(.985,1.,r);gl_FragColor=vec4(col,1.);}`));
+ // Optikas nepilnības aug uz malu: 7 paraugi pa rādiusu (sarkanais uz iekšu, zilais uz āru) dod bārkstis un asuma kritumu.
+ vec2 e=q*g*Ro/h,tn=vec2(-q.y,q.x)*g*Ro/h;float n2=n*n,ca=.009*n2,bl=.0045*n2*n2;vec3 col=vec3(0.),ws=vec3(0.);
+ for(int i=0;i<7;i++){float k=float(i)/3.-1.;float z=sin(float(i)*2.4);
+  vec3 w=vec3(max(0.,.35-k),max(0.,1.-abs(k)*1.4),max(0.,.35+k));
+  col+=w*texture2D(t,(e*(1.+k*ca)+tn*z*bl)*.5+.5).rgb;ws+=w;}
+ col/=ws;
+ col*=1.-.5*n2*n2;
+ if(circ>.5){vec3 rim=(col*.5+.03)*vec3(.35,.8,1.)*exp(-pow((r-.988)/.006,2.));
+  col=col*(1.-smoothstep(.95,.99,r))+rim*.7;}
+ gl_FragColor=vec4(col,1.);}`));
  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));gl.useProgram(p);
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
  const a=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
