@@ -55,6 +55,8 @@ button:focus-visible{outline:4px solid #d8345f;outline-offset:3px;border-radius:
 #ro.w button{width:min(300px,84vw);height:clamp(46px,8.5vh,64px);font-size:clamp(20px,6.4vw,26px);font-weight:900;letter-spacing:2px;border-radius:20px}
 @media(max-height:480px) and (orientation:landscape){#rd{flex-direction:row;gap:48px}#rd:has(.p){flex-direction:column;gap:14px}}
 #rdl{grid-template-columns:repeat(4,1fr)}dialog #rdl .kind{align-content:center;min-height:52px;font-size:19px}#rdt{font-weight:900}
+#wt{flex:1;display:grid;place-content:center;justify-items:center;gap:14px;padding:0 24px 60px;text-align:center;font-size:20px}#wt[hidden]{display:none}#wt p{margin:0;min-height:1.3em}#wn{font-size:clamp(72px,26vw,120px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}#back3:disabled{opacity:.3}
+#tl{position:fixed;z-index:99;top:calc(env(safe-area-inset-top) + 1px);left:50%;transform:translateX(-50%);font-size:10px;line-height:1;font-weight:700;opacity:.5;pointer-events:none;white-space:nowrap}#tl[hidden]{display:none}
 /* taka */
 #road{flex:1;overflow-y:auto;position:relative}#road>div{position:relative;margin:auto;width:min(100%,520px)}
 #road svg.path{position:absolute;inset:0;width:100%;height:100%}
@@ -111,7 +113,8 @@ fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(3
 
 <main id="rest" class="scr"><div class="bar"><button class="rb" id="toWho2" aria-label="Uz profiliem"><svg viewBox="0 0 32 32"><circle cx="16" cy="11" r="6"/><path d="M5 28q1-9 11-9t11 9"/></svg></button><h1 id="restT"></h1><span style="width:60px"></span></div><div role="status"><b id="restH"></b><p id="restP"></p><button id="go" hidden>Turpināt</button></div></main>
 
-<main id="math" class="scr"><div class="bar"><button class="rb" id="back3" aria-label="Uz taku"><svg viewBox="0 0 32 32"><path d="M20 6 9 16l11 10"/></svg></button><h1 id="mT"></h1><span style="width:60px"></span></div><div id="dots" role="img"></div><div id="sum"><div id="eq"><span id="ab"></span><output id="ans" aria-label="Atbilde"></output></div><div id="pad"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="x" aria-label="Dzēst ciparu"><svg viewBox="0 0 32 32"><path d="M11 7h17v18H11l-8-9zM16 13l6 6M22 13l-6 6"/></svg></button><button data-k="0">0</button><button data-k="ok" id="okk" aria-label="Pārbaudīt atbildi"><svg viewBox="0 0 32 32"><path d="m6 17 7 7L26 9"/></svg></button></div></div><div id="rd" hidden><div id="rq"></div><div id="ro"></div></div></main>
+<main id="math" class="scr"><div class="bar"><button class="rb" id="back3" aria-label="Uz taku"><svg viewBox="0 0 32 32"><path d="M20 6 9 16l11 10"/></svg></button><h1 id="mT"></h1><span style="width:60px"></span></div><div id="dots" role="img"></div><div id="sum"><div id="eq"><span id="ab"></span><output id="ans" aria-label="Atbilde"></output></div><div id="pad"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="x" aria-label="Dzēst ciparu"><svg viewBox="0 0 32 32"><path d="M11 7h17v18H11l-8-9zM16 13l6 6M22 13l-6 6"/></svg></button><button data-k="0">0</button><button data-k="ok" id="okk" aria-label="Pārbaudīt atbildi"><svg viewBox="0 0 32 32"><path d="m6 17 7 7L26 9"/></svg></button></div></div><div id="rd" hidden><div id="rq"></div><div id="ro"></div></div><div id="wt" role="timer" hidden><p>Atbilde nebija pareiza.</p><b id="wn"></b><p id="wp"></p></div></main>
+<div id="tl" aria-label="Atlikušais spēles laiks" hidden></div>
 
 <dialog id="ed"><h2 id="edT"></h2><form id="frm" method="dialog"><label>Vārds<input id="nm" maxlength="14" autocomplete="off"></label>
 <fieldset><legend>Ko šķirot</legend><label class="kind"><input type="radio" name="set" id="setO" value="o"><svg viewBox="0 0 126 60" aria-hidden="true"><use href="#o0" width="60" height="60"/><use href="#o1" x="66" width="60" height="60"/></svg>Ogas</label><label class="kind"><input type="radio" name="set" id="setC" value="c"><svg viewBox="0 0 126 60" aria-hidden="true"><use href="#c0" width="60" height="60"/><use href="#c1" x="66" width="60" height="60"/></svg>Krāsainas bumbiņas</label><label class="kind"><input type="radio" name="set" id="setB" value="b"><svg viewBox="0 0 126 60" aria-hidden="true"><use href="#b0" width="60" height="60"/><use href="#b1" x="66" width="60" height="60"/></svg>Bumbiņas ar rakstiem</label></fieldset>
@@ -147,7 +150,7 @@ setInterval(()=>{const t=Date.now(),d=Math.max(0,Math.min(t-last,1500));last=t;i
 let ac;const tone=(f,t=0,d=.18,v=.12,type='triangle')=>{if(!D.snd)return;try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume?.();const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,a);g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(v,a+.012);g.gain.exponentialRampToValueAtTime(.001,a+d);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+d+.02)}catch{}};
 const sfx={up:()=>tone(520),put:()=>{tone(330,0,.12);tone(247,.05,.14)},no:()=>tone(170,0,.16,.08,'sine'),jar:()=>[392,587,740].forEach((f,i)=>tone(f,i*.08,.3)),win:()=>[294,440,370,587,494,740].forEach((f,i)=>tone(f,i*.12,.42))};
 
-const show=s=>{scr=s;for(const m of document.querySelectorAll('.scr'))m.classList.toggle('on',m.id===s);if(s==='who')drawWho();if(s==='rest')rest();if(s==='math')drawMath();if(s==='map')drawMap();if(s==='cellar')drawCellar()};
+const show=s=>{scr=s;for(const m of document.querySelectorAll('.scr'))m.classList.toggle('on',m.id===s);if(s==='who')drawWho();if(s==='rest')rest();if(s==='math')drawMath();if(s==='map')drawMap();if(s==='cellar')drawCellar();tl()};
 
 function drawWho(){$('snd').ariaLabel='Skaņa: '+(D.snd?'ieslēgta':'izslēgta');$('wav').style.display=D.snd?'':'none';$('mut').style.display=D.snd?'none':'';
  $('list').innerHTML=D.list.map((p,i)=>`<div class="pr"><button class="go" data-p="${i}"><svg aria-hidden="true"><use href="#${p.set}${i%8}"/></svg><span><b>${esc(p.name)}</b>${p.done>=N?'Visi līmeņi pabeigti':p.done+1+'. līmenis'} · ${SETS[p.set]}${p.lim?`<br>${left(p)?`vēl ${Math.ceil(left(p)/6e4)} min`:`pauze līdz plkst. ${until(p)}`}`:''}</span></button><button class="rb" data-e="${i}" aria-label="Mainīt profilu ${esc(p.name)}"><svg viewBox="0 0 32 32"><path d="M6 26l1.500-6L21 6.500l4.500 4.500L12 24.500z"/></svg></button></div>`).join('').replaceAll('.500','.5')+(D.list.length<12?'<button class="new" id="add">+ Jauns profils</button>':'')}
@@ -211,7 +214,17 @@ function scene([a,b,r]){const[,,top,tx,hi]=REF[b];let h;
 const pic=(k,c)=>`<svg viewBox="0 0 60 60" aria-hidden="true">${PICS[k][4].replaceAll('{c}',c||PICS[k][3])}</svg>`;
 let goal=0,val='',prev='';const rnd=()=>1+Math.floor(Math.random()*10),ask=()=>{let q;do q=[rnd(),rnd()];while(q.join()===prev);prev=q.join();return q};
 const drawAns=()=>{$('ans').textContent=val;$('okk').disabled=!val};
-function drawMath(){const q=S.q,rd=q.k>1;if(rd&&!q.r){q.r=q.k>2?mkSpot():mkRead();save()}val='';
+/* sods par nepareizu atbildi: q.w = atlikušās gaidīšanas sekundes (glabājas profilā, skaitās tikai, kamēr uzdevuma ekrāns ir redzams); profilam ar laika limitu no spēles laika noņem 1 minūti */
+const WAIT=30,FINE=6e4;
+/* atlikušās spēles minūtes: mazs uzraksts augšā vidū pa virsu visam, tikai profilam ar limitu */
+function tl(){const e=$('tl'),on=!!(S&&S.lim&&scr!=='who');e.hidden=!on;if(on){const t=Math.ceil(left(S)/6e4)+' min';if(e.textContent!==t)e.textContent=t}}
+setInterval(tl,1000);
+function wrong(){const q=S.q;q.w=WAIT;if(S.lim){const t=Date.now();if(fresh(S))S.win={t,ms:0};S.win.ms+=FINE}save();drawMath();tl()}
+setInterval(()=>{const q=S?.q;if(scr!=='math'||!(q?.w>0)||document.visibilityState!=='visible')return;
+ if(--q.w>0){save();$('wn').textContent=q.w;return}
+ delete q.w;if(q.k>1)q.r=q.k>2?mkSpot():mkRead();save();drawMath()},1000);
+function drawMath(){const q=S.q,rd=q.k>1;if(q.w>WAIT)q.w=WAIT;const wait=q.w>0;if(rd&&!q.r){q.r=q.k>2?mkSpot():mkRead();save()}val='';
+ $('wt').hidden=!wait;$('back3').disabled=wait;if(wait){$('sum').hidden=$('rd').hidden=true;$('mT').textContent='Pagaidi';$('wn').textContent=q.w;$('wp').textContent=S.lim?'Spēles laiks: mīnus 1 minūte':'';$('dots').innerHTML='';return}
  $('dots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<q.k?'d':i===q.k?'c':''}"></i>`).join('');$('dots').ariaLabel=`${q.k+1}. uzdevums no 4`;
  $('sum').hidden=rd;$('rd').hidden=!rd;
  if(!rd){$('mT').textContent='Cik ir kopā?';$('ab').textContent=`${q.m[0]} + ${q.m[1]} =`;drawAns();return}
@@ -220,14 +233,14 @@ function drawMath(){const q=S.q,rd=q.k>1;if(rd&&!q.r){q.r=q.k>2?mkSpot():mkRead(
   e.style.cssText=`font-size:${Math.max(18,Math.min(one?46:34,(Math.min(innerWidth,520)-24)/((one?r.q.length:long)*(one?.82:r.q===r.q.toUpperCase()?.82:.66))))}px;letter-spacing:${one?2:0}px`}
  $('ro').className=w?'w':'p';$('ro').innerHTML=(r.sc||r.o).map((x,i)=>r.sc?`<button data-o="${i}" aria-label="${i+1}. attēls"><span class="s">${scene(x)}</span></button>`:w?`<button data-o="${i}">${x}</button>`:`<button data-o="${i}" aria-label="${i+1}. attēls"><span class="n${x.length}">${x.map(([k,c])=>pic(k,c)).join('')}</span></button>`).join('')}
 const done=()=>{delete S.q;save();sfx.put();goal<N?start(goal):show('cellar')};
-function key(k){const q=S.q;if(q.k>1)return;if(k==='x')val=val.slice(0,-1);else if(k!=='ok'){if(val.length<2)val=val==='0'?k:val+k}
+function key(k){const q=S.q;if(q.k>1||q.w)return;if(k==='x')val=val.slice(0,-1);else if(k!=='ok'){if(val.length<2)val=val==='0'?k:val+k}
  else if(val){if(+val===q.m[0]+q.m[1]){q.k++;if(q.k<2)q.m=ask();save();sfx.put();drawMath();return}
-  val='';const e=$('ans');e.classList.remove('no');void e.offsetWidth;e.classList.add('no');sfx.no()}
+  sfx.no();wrong();return}
  drawAns()}
 $('pad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)};
-$('ro').onclick=e=>{const b=e.target.closest('[data-o]'),q=S.q;if(!b||!q?.r||b.classList.contains('no'))return;
+$('ro').onclick=e=>{const b=e.target.closest('[data-o]'),q=S.q;if(!b||!q?.r||q.w)return;
  if(+b.dataset.o===q.r.a){if(q.k>2){done();return}S.rs=(S.rs||0)+1;if(S.rs>=8&&(S.rd||1)<4){S.rd=(S.rd||1)+1;S.rs=0}q.k=3;delete q.r;save();sfx.put();drawMath();return}
- if(q.k<3)S.rs=0;b.classList.add('no');sfx.no();for(const x of $('ro').children)x.classList.add('no');setTimeout(()=>{if(S?.q===q){q.r=q.k>2?mkSpot():mkRead();save();if(scr==='math')drawMath()}},600)};
+ if(q.k<3)S.rs=0;sfx.no();wrong()};
 addEventListener('keydown',e=>{if(scr!=='math'||S.q?.k>1)return;const k=/^\d$/.test(e.key)?e.key:{Enter:'ok',Backspace:'x'}[e.key];if(k){e.preventDefault();key(k)}});
 const bag=a=>[...a.join('')].sort().join('');
 function start(i){if(!left(S)){show('rest');return}if(S.q){goal=i;show('math');return}n=i;cap=LEVELS[i][0];J=LEVELS[i].slice(1);H=[];const c=S.cur;if(c?.n===i){if(c.J.length===J.length&&bag(c.J)===bag(J))({J,H}=c);delete S.cur;save()}sel=null;over=false;show('play');draw()}

@@ -7,6 +7,7 @@ Mierīga šķirošanas spēle bērniem pārlūkā: ogas vai bumbiņas jāsašķi
 - **Starp līmeņiem** ir četri uzdevumi: divas saskaitīšanas (skaitļi 1–10, summa līdz 20) un divas lasīšanas. Nākamais līmenis atveras tikai pēc visiem četriem.
 - **Lasīšanai** ir četras pakāpes (vārds un attēli, attēls un vārdi, vārdu savienojums, teikums); sākuma pakāpi izvēlas profilā, un pēc 8 pareizām atbildēm pēc kārtas tā aug pati. Attēli un vārdi ir `avots/pics.json`.
 - **Otrā lasīšana** ir teikums par to, kur kas atrodas (uz, virs, zem, aiz, blakus, priekšā), un trīs ainas ar tiem pašiem diviem attēliem dažādos izvietojumos.
+- **Nepareiza atbilde:** 30 sekunžu gaidīšana, ko nevar izlaist (saglabājas arī pēc pārlādes), un profilam ar laika limitu mīnus 1 minūte no spēles laika. Atlikušās minūtes ir redzamas mazā uzrakstā augšā vidū.
 - **Profili un progress** glabājas tikai ierīces pārlūkā (`localStorage`). Tos nekur nesūta un šajā repozitorijā neglabā.
 
 ## Izmaiņas
